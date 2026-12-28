@@ -479,11 +479,10 @@ function renderQuestions() {
       <div class="q-text">${escapeHtml(q.text || q.q)}</div>
       <div class="options">
         ${q.options.map((opt, j) => `
-          <label class="option" id="opt-${i}-${j}" onclick="selectOption(${i}, ${j}, ${isMulti})">
-            <input type="${isMulti ? 'checkbox' : 'radio'}" name="q${i}" value="${j}">
+          <div class="option" id="opt-${i}-${j}" onclick="selectOption(${i}, ${j}, ${isMulti})">
             <div class="${isMulti ? 'checkbox' : 'radio'}"></div>
             <span class="option-text"><strong>${letters[j]}.</strong> ${escapeHtml(opt)}</span>
-          </label>
+          </div>
         `).join('')}
       </div>
     `;
