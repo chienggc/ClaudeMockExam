@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html><head><title>Patch History</title></head>
+<body style="background:#0f1117;color:#e1e4e8;font-family:sans-serif;padding:40px">
+<h2>Patching attempt history...</h2>
+<pre id="log"></pre>
+<script>
+const log = document.getElementById('log');
+function print(s) { log.textContent += s + '\n'; }
+
+const history = JSON.parse(localStorage.getItem('quiz-history') || '[]');
+if (history.length === 0) { print('No history found.'); }
+
+let patched = 0;
+history.forEach((a, i) => {
+  if (a.examName === 'Dev Mock Exam 1' && a.score === 67 && !a.correctQs) {
+    a.domains = {
+      "Agents and Workflows": { correct: 2, total: 3 },
+      "Applications and Integration": { correct: 1, total: 3 },
+      "Claude Code": { correct: 1, total: 1 },
+      "Eval, Testing, and Debugging": { correct: 2, total: 2 },
+      "Model Selection and Optimization": { correct: 1, total: 2 },
+      "Prompt and Context Engineering": { correct: 2, total: 2 },
+      "Security and Safety": { correct: 1, total: 1 },
+      "Tools and MCP": { correct: 0, total: 1 }
+    };
+    a.wrong = [
+      {
+        qNum: 2,
+        text: "A nightly job enriches 200,000 product descriptions. Results are consumed the next morning. Which design minimizes cost?",
+        domain: "Applications and Integration",
+        userAnswer: "(Not recorded)",
+        correctAnswer: "B. The Message Batches API with results collected within its processing window",
+        explanation: "Latency-tolerant bulk work is the Batches API’s purpose: 50% of the cost within a 24-hour window"
+      },
+      {
+        qNum: 5,
+        text: "A teammate proposes an autonomous agent for a pipeline whose five steps are identical for every input. What is the strongest technical objection?",
+        domain: "Agents and Workflows",
+        userAnswer: "(Not recorded)",
+        correctAnswer: "A. A known, fixed path does not need model-chosen control flow; deterministic orchestration is cheaper, testable, and auditable",
+        explanation: "Autonomy is justified when the path is unknown. A fixed path belongs in deterministic code that can be tested"
+      },
+      {
+        qNum: 9,
+        text: "A platform team is introducing MCP so that three internal applications can share one set of tools for querying the customer data warehouse. They are deciding how the server should relate to those applications and who maintains it. Which describes the correct relationship?",
+        domain: "Tools and MCP",
+        userAnswer: "(Not recorded)",
+        correctAnswer: "A. The server exposes tools and resources that multiple clients connect to, maintained independently of any one application.",
+        explanation: "An MCP server is a reusable, independently maintained capability that multiple clients share"
+      },
+      {
+        qNum: 11,
+        text: "An interactive assistant must answer within two seconds. Enabling extended thinking improves answer quality but pushes typical responses past that budget. What is the appropriate response?",
+        domain: "Model Selection and Optimization",
+        userAnswer: "(Not recorded)",
+        correctAnswer: "B. Separate the traffic: keep the fast path without it, and route only the requests that genuinely need deliberation to a slower path the interface accounts for",
+        explanation: "A single latency budget applied to a mixed workload forces a false choice; the requests differ, so the paths should"
+      },
+      {
+        qNum: 13,
+        text: "A team must classify two million archived documents. Nothing downstream reads any of the results until the whole set is finished, and cost per document is the binding constraint on the project. They are evaluating the Message Batches API. Which statement about it is correct?",
+        domain: "Applications and Integration",
+        userAnswer: "(Not recorded)",
+        correctAnswer: "A. It processes large asynchronous workloads at reduced cost within a processing window, correlating requests by custom_id.",
+        explanation: "Reduced cost, asynchronous window, custom_id correlation, and no multi-turn tool calling inside a batch"
+      }
+    ];
+    a.correctQs = [
+      { qNum: 1, text: "Your service makes a Messages API call and the response carries stop_reason \"end_turn\" with a tool_use block absent. What does your loop do?", domain: "Agents and Workflows", correctAnswer: "A. Treat the turn as complete and return the content to the caller", explanation: "\"end_turn\" means the model has finished; \"tool_use\" is the signal to execute a tool and continue the loop" },
+      { qNum: 3, text: "A document service sends the same ten-thousand-token system prompt and tool definitions with every request, followed by the user's question. Input tokens dominate the bill and time to first token is slow. The team wants the cost down without dropping any of the prompt's content. Which change achieves that?", domain: "Applications and Integration", correctAnswer: "C. Placing the stable prompt first and enabling prompt caching, so the unchanged prefix is reused from one request to the next.", explanation: "Caching reuses a stable prefix, cutting time-to-first-token and per-request cost. Position matters: stable content first" },
+      { qNum: 4, text: "Your extraction endpoint occasionally receives JSON with a missing required field, and downstream code throws. What is the sturdiest production pattern?", domain: "Prompt and Context Engineering", correctAnswer: "D. Enforce a schema through tool use, validate the parsed result, and retry once with the validation error appended", explanation: "Schema enforcement plus a validation-retry loop treats model output as untrusted input and lets the model self-correct" },
+      { qNum: 6, text: "An agent researching a company reads forty regulatory filings, and the extraction chatter from those reads fills the parent context before the synthesis step has even begun. An engineer proposes delegating the reading to a subagent. Which is the correct use of a subagent here?", domain: "Agents and Workflows", correctAnswer: "B. To isolate a self-contained subtask so that its verbose intermediate context does not fill the parent's window.", explanation: "Subagents delegate and isolate context; that isolation is their main architectural value" },
+      { qNum: 7, text: "An agent that summarizes user-submitted URLs must never be able to trigger a refund. Where is that guaranteed?", domain: "Security and Safety", correctAnswer: "C. By not granting the agent the refund tool, and enforcing that with tool configuration or hooks", explanation: "Capability the agent does not hold cannot be misused. Prompts and confirmations are not enforcement" },
+      { qNum: 8, text: "Your team pins model versions in production. What is the primary reason?", domain: "Model Selection and Optimization", correctAnswer: "D. Model updates can change behavior, so upgrades become deliberate, evaluated changes rather than surprises", explanation: "Pinning makes model behavior a controlled dependency so upgrades pass through evaluation" },
+      { qNum: 10, text: "A long-running assistant begins contradicting itself and forgetting recent constraints. Inspection shows the context is nearly full of verbose tool outputs. What is the correct remedy?", domain: "Prompt and Context Engineering", correctAnswer: "B. Prune and summarize tool outputs, compact history, and isolate subtasks so the working context stays lean", explanation: "Context drift and bloat are managed by pruning, compaction, and isolation" },
+      { qNum: 12, text: "A summarization feature must never state anything the source document does not support. What makes that requirement testable?", domain: "Eval, Testing, and Debugging", correctAnswer: "B. A check, run on every case, that asks whether each claim in the summary is supported by the source, scored against human-labeled examples", explanation: "The requirement names a specific property, so the metric has to measure that property per claim and be calibrated against labels rather than self-reported" },
+      { qNum: 14, text: "Your CI pipeline runs Claude Code non-interactively and must parse its output. Which invocation fits?", domain: "Claude Code", correctAnswer: "B. The print flag with a JSON output format and a schema, so results are machine-readable and validated", explanation: "Headless CI use means non-interactive invocation with structured, schema-validated output" },
+      { qNum: 15, text: "Traces show your assistant reasons correctly over the documents it receives, but frequently receives documents unrelated to the question. Where is the defect?", domain: "Eval, Testing, and Debugging", correctAnswer: "C. The retrieval layer that selects the documents", explanation: "Traces localize the fault to the integration layer: correct reasoning over wrong inputs is a retrieval defect" }
+    ];
+    patched++;
+    print('Patched attempt #' + (i + 1) + ': ' + a.examName + ' (' + a.score + '%)');
+    print('  Added domain scores + 5 wrong + 10 correct answer details');
+  }
+});
+
+if (patched > 0) {
+  localStorage.setItem('quiz-history', JSON.stringify(history));
+  print('\nDone! Go back to the quiz and click View Progress > View.');
+} else {
+  print('No matching attempts to patch (already patched or not found).');
+  print('\nExisting history:');
+  history.forEach((a, i) => {
+    print('  #' + (i+1) + ': ' + a.examName + ' ' + a.score + '% wrong:' + (a.wrong ? a.wrong.length : 'none'));
+  });
+}
+</script>
+</body></html>
