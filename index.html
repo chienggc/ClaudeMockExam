@@ -653,8 +653,8 @@ function doSubmit() {
 
       if (q.selectTwo) {
         const ua = Array.isArray(w.userAnswer) ? w.userAnswer : [];
-        userLabel = ua.length > 0 ? ua.map(j => `${letters[j]}. ${q.options[j]}`).join(' & ') : '(Not answered)';
-        correctLabel = (q.answers || []).map(j => `${letters[j]}. ${q.options[j]}`).join(' & ');
+        userLabel = ua.length > 0 ? ua.map(j => `${letters[j]}. ${q.options[j]}`).join('\n') : '(Not answered)';
+        correctLabel = (q.answers || []).map(j => `${letters[j]}. ${q.options[j]}`).join('\n');
       } else {
         userLabel = w.userAnswer !== undefined ? `${letters[w.userAnswer]}. ${q.options[w.userAnswer]}` : '(Not answered)';
         correctLabel = `${letters[q.answer]}. ${q.options[q.answer]}`;
@@ -665,8 +665,8 @@ function doSubmit() {
           <span class="domain-tag">${q.domain}</span>
           <div class="q-number">Question ${w.idx + 1}</div>
           <div class="q-text">${escapeHtml(q.text || q.q)}</div>
-          <div class="your-answer">Your answer: ${escapeHtml(userLabel)}</div>
-          <div class="correct-answer">Correct answer: ${escapeHtml(correctLabel)}</div>
+          <div class="your-answer">Your answer:${q.selectTwo ? '<br>' : ' '}${escapeHtml(userLabel).replace(/\n/g, '<br>')}</div>
+          <div class="correct-answer">Correct answer:${q.selectTwo ? '<br>' : ' '}${escapeHtml(correctLabel).replace(/\n/g, '<br>')}</div>
           <div class="explanation"><strong>Explanation:</strong> ${escapeHtml(q.explanation || '')}</div>
         </div>
       `;
@@ -692,7 +692,7 @@ function doSubmit() {
 
       let correctLabel;
       if (q.selectTwo) {
-        correctLabel = (q.answers || []).map(j => `${letters[j]}. ${q.options[j]}`).join(' & ');
+        correctLabel = (q.answers || []).map(j => `${letters[j]}. ${q.options[j]}`).join('\n');
       } else {
         correctLabel = `${letters[q.answer]}. ${q.options[q.answer]}`;
       }
@@ -702,7 +702,7 @@ function doSubmit() {
           <span class="domain-tag">${q.domain}</span>
           <div class="q-number" style="color:#3fb950">Question ${i + 1}</div>
           <div class="q-text">${escapeHtml(q.text || q.q)}</div>
-          <div class="correct-answer">Answer: ${escapeHtml(correctLabel)}</div>
+          <div class="correct-answer">Answer:${q.selectTwo ? '<br>' : ' '}${escapeHtml(correctLabel).replace(/\n/g, '<br>')}</div>
           <div class="explanation"><strong>Explanation:</strong> ${escapeHtml(q.explanation || '')}</div>
         </div>
       `;
@@ -715,8 +715,8 @@ function doSubmit() {
     let userLabel, correctLabel;
     if (q.selectTwo) {
       const ua = Array.isArray(w.userAnswer) ? w.userAnswer : [];
-      userLabel = ua.length > 0 ? ua.map(j => `${letters[j]}. ${q.options[j]}`).join(' & ') : '(Not answered)';
-      correctLabel = (q.answers || []).map(j => `${letters[j]}. ${q.options[j]}`).join(' & ');
+      userLabel = ua.length > 0 ? ua.map(j => `${letters[j]}. ${q.options[j]}`).join('\n') : '(Not answered)';
+      correctLabel = (q.answers || []).map(j => `${letters[j]}. ${q.options[j]}`).join('\n');
     } else {
       userLabel = w.userAnswer !== undefined ? `${letters[w.userAnswer]}. ${q.options[w.userAnswer]}` : '(Not answered)';
       correctLabel = `${letters[q.answer]}. ${q.options[q.answer]}`;
@@ -736,7 +736,7 @@ function doSubmit() {
     if (!isCorrect) return;
     let correctLabel;
     if (q.selectTwo) {
-      correctLabel = (q.answers || []).map(j => `${letters[j]}. ${q.options[j]}`).join(' & ');
+      correctLabel = (q.answers || []).map(j => `${letters[j]}. ${q.options[j]}`).join('\n');
     } else {
       correctLabel = `${letters[q.answer]}. ${q.options[q.answer]}`;
     }
