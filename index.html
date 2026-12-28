@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Certification Mock Exams</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0f1117;color:#e1e4e8;line-height:1.6;min-height:100vh}
+  .container{max-width:800px;margin:0 auto;padding:24px}
+  h1{font-size:1.8rem;margin-bottom:8px;color:#fff}
+  h2{font-size:1.3rem;margin-bottom:16px;color:#8b949e}
+  .subtitle{color:#8b949e;margin-bottom:32px;font-size:0.95rem}
+
+  .exam-select{display:flex;flex-direction:column;gap:16px;margin-top:24px}
+  .exam-card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:24px;cursor:pointer;transition:all .2s}
+  .exam-card:hover{border-color:#58a6ff;transform:translateY(-2px);box-shadow:0 4px 12px rgba(88,166,255,.15)}
+  .exam-card h3{color:#fff;margin-bottom:4px;font-size:1.1rem}
+  .exam-card p{color:#8b949e;font-size:0.9rem}
+  .exam-card .badge{display:inline-block;background:#1f6feb33;color:#58a6ff;padding:2px 10px;border-radius:20px;font-size:0.8rem;margin-top:8px}
+  .exam-card .badge.green{background:#23863622;color:#3fb950}
+  .exam-card .badge.orange{background:#d2992222;color:#d29922}
+  .exam-card{position:relative}
+  .card-stats{position:absolute;top:12px;right:16px;text-align:right;font-size:0.75rem;color:#8b949e;line-height:1.5}
+  .card-stats strong{color:#58a6ff}
+  .section-label{color:#58a6ff;font-size:0.85rem;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin:32px 0 12px;padding-top:16px;border-top:1px solid #21262d}
+  .section-group{margin-bottom:8px}
+  .section-toggle{display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:14px 18px;background:#161b22;border:1px solid #30363d;border-radius:10px;transition:all .2s}
+  .section-toggle:hover{border-color:#58a6ff;background:#1c2129}
+  .section-toggle h3{color:#58a6ff;font-size:0.9rem;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin:0}
+  .section-toggle .toggle-info{color:#8b949e;font-size:0.8rem}
+  .section-toggle .arrow{color:#58a6ff;font-size:1rem;transition:transform .2s}
+  .section-toggle .arrow.open{transform:rotate(90deg)}
+  .section-cards{display:none;flex-direction:column;gap:12px;padding:12px 0 0}
+  .section-cards.open{display:flex}
+
+  .sticky-top{position:sticky;top:0;z-index:100}
+  .timer-bar{background:#161b22;border-bottom:1px solid #30363d;padding:12px 24px;display:flex;justify-content:space-between;align-items:center}
+  .timer{font-size:1.4rem;font-weight:700;font-variant-numeric:tabular-nums;color:#58a6ff}
+  .timer.warning{color:#d29922}
+  .timer.danger{color:#f85149;animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+  .progress{color:#8b949e;font-size:0.9rem}
+  .progress-bar{width:200px;height:6px;background:#30363d;border-radius:3px;overflow:hidden;margin-left:12px;display:inline-block;vertical-align:middle}
+  .progress-fill{height:100%;background:#58a6ff;border-radius:3px;transition:width .3s}
+  .exam-title{color:#fff;font-size:0.95rem;font-weight:600}
+
+  .question-block{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:24px;margin-bottom:16px}
+  .question-block.answered{border-color:#238636}
+  .q-number{color:#58a6ff;font-weight:700;font-size:0.85rem;margin-bottom:8px}
+  .q-text{color:#e1e4e8;font-size:1rem;margin-bottom:16px;line-height:1.7}
+  .select-two-badge{display:inline-block;background:#d2992233;color:#d29922;padding:2px 10px;border-radius:12px;font-size:0.75rem;font-weight:600;margin-left:8px}
+  .options{display:flex;flex-direction:column;gap:8px}
+  .option{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border:1px solid #30363d;border-radius:8px;cursor:pointer;transition:all .15s}
+  .option:hover{border-color:#58a6ff;background:#1f6feb11}
+  .option.selected{border-color:#58a6ff;background:#1f6feb22}
+  .option input{display:none}
+  .option .radio{width:20px;height:20px;min-width:20px;border:2px solid #484f58;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:2px;transition:all .15s}
+  .option .checkbox{width:20px;height:20px;min-width:20px;border:2px solid #484f58;border-radius:4px;display:flex;align-items:center;justify-content:center;margin-top:2px;transition:all .15s}
+  .option.selected .radio{border-color:#58a6ff;background:#58a6ff}
+  .option.selected .radio::after{content:'';width:8px;height:8px;background:#fff;border-radius:50%}
+  .option.selected .checkbox{border-color:#58a6ff;background:#58a6ff}
+  .option.selected .checkbox::after{content:'\2713';color:#fff;font-size:14px;font-weight:700}
+  .option-text{color:#c9d1d9;font-size:0.95rem;line-height:1.5}
+
+  .submit-area{text-align:center;padding:32px 0}
+  .btn{padding:14px 48px;font-size:1.05rem;font-weight:600;border:none;border-radius:10px;cursor:pointer;transition:all .2s}
+  .btn-primary{background:#238636;color:#fff}
+  .btn-primary:hover{background:#2ea043}
+  .btn-secondary{background:#30363d;color:#c9d1d9;margin-left:12px}
+  .btn-secondary:hover{background:#484f58}
+  .btn-back{background:transparent;color:#58a6ff;border:1px solid #30363d;padding:10px 24px;font-size:0.9rem;margin-bottom:24px}
+  .btn-back:hover{border-color:#58a6ff}
+
+  .results-header{text-align:center;padding:40px 0 32px}
+  .score-circle{width:160px;height:160px;border-radius:50%;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:16px}
+  .score-circle.pass{background:#23863622;border:3px solid #238636}
+  .score-circle.close{background:#d2992222;border:3px solid #d29922}
+  .score-circle.fail{background:#f8514922;border:3px solid #f85149}
+  .score-num{font-size:2.5rem;font-weight:800;color:#fff}
+  .score-label{font-size:0.85rem;color:#8b949e}
+  .score-msg{font-size:1.1rem;margin-top:8px}
+  .score-msg.pass{color:#3fb950}
+  .score-msg.close{color:#d29922}
+  .score-msg.fail{color:#f85149}
+  .time-taken{color:#8b949e;font-size:0.9rem;margin-top:8px}
+
+  .domain-breakdown{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:20px;margin:24px 0}
+  .domain-breakdown h3{color:#fff;margin-bottom:12px;font-size:1rem}
+  .domain-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #21262d}
+  .domain-row:last-child{border:none}
+  .domain-name{color:#c9d1d9;font-size:0.9rem}
+  .domain-score{font-weight:600;font-size:0.9rem}
+  .domain-score.good{color:#3fb950}
+  .domain-score.ok{color:#d29922}
+  .domain-score.bad{color:#f85149}
+
+  .wrong-section{margin-top:32px}
+  .wrong-section h3{color:#f85149;margin-bottom:16px;font-size:1.2rem}
+  .wrong-block{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:24px;margin-bottom:16px;border-left:4px solid #f85149}
+  .wrong-block .q-number{color:#f85149}
+  .wrong-block .your-answer{color:#f85149;font-size:0.9rem;margin-bottom:4px}
+  .wrong-block .correct-answer{color:#3fb950;font-size:0.9rem;font-weight:600;margin-bottom:12px}
+  .explanation{background:#1c2128;border-radius:8px;padding:16px;margin-top:12px;color:#8b949e;font-size:0.9rem;line-height:1.7;border-left:3px solid #58a6ff}
+  .explanation strong{color:#58a6ff}
+  .domain-tag{display:inline-block;background:#1f6feb22;color:#58a6ff;padding:2px 10px;border-radius:12px;font-size:0.75rem;margin-bottom:8px}
+
+  .history-btn{display:inline-block;margin-top:16px;padding:10px 20px;background:#1f6feb33;color:#58a6ff;border:1px solid #30363d;border-radius:8px;cursor:pointer;font-size:0.9rem;transition:all .2s}
+  .history-btn:hover{background:#1f6feb55;border-color:#58a6ff}
+  .history-tabs{display:flex;gap:8px;margin-bottom:20px}
+  .history-tab{padding:8px 16px;background:#161b22;border:1px solid #30363d;border-radius:8px;color:#8b949e;cursor:pointer;font-size:0.85rem;transition:all .2s}
+  .history-tab.active{background:#1f6feb33;color:#58a6ff;border-color:#58a6ff}
+  .history-card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:20px;margin-bottom:16px}
+  .history-card h4{color:#fff;margin-bottom:4px;font-size:1rem}
+  .history-card .stats{display:flex;gap:16px;margin:8px 0 12px;flex-wrap:wrap}
+  .history-card .stat{font-size:0.8rem;color:#8b949e}
+  .history-card .stat b{color:#e1e4e8}
+  .chart-container{width:100%;height:180px;margin-top:8px}
+  .chart-container svg{width:100%;height:100%}
+  .chart-dot{fill:#58a6ff;cursor:pointer}
+  .chart-dot:hover{fill:#79c0ff;r:6}
+  .chart-line{stroke:#58a6ff;stroke-width:2;fill:none}
+  .chart-pass-line{stroke:#3fb95066;stroke-width:1;stroke-dasharray:6,4}
+  .chart-grid-line{stroke:#21262d;stroke-width:1}
+  .chart-label{fill:#8b949e;font-size:11px;font-family:inherit}
+  .chart-tooltip{position:absolute;background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:10px 14px;color:#e1e4e8;font-size:0.8rem;pointer-events:none;z-index:200;white-space:nowrap}
+  .attempt-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:0.85rem}
+  .attempt-table th{text-align:left;color:#8b949e;padding:6px 10px;border-bottom:1px solid #21262d;font-weight:600}
+  .attempt-table td{padding:6px 10px;border-bottom:1px solid #161b22;color:#e1e4e8}
+  .attempt-table .score-pass{color:#3fb950}
+  .attempt-table .score-close{color:#d29922}
+  .attempt-table .score-fail{color:#f85149}
+  .summary-row{display:flex;gap:20px;margin-bottom:24px;flex-wrap:wrap}
+  .summary-stat{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:16px 20px;flex:1;min-width:140px;text-align:center}
+  .summary-stat .num{font-size:1.6rem;font-weight:700;color:#58a6ff}
+  .summary-stat .label{font-size:0.8rem;color:#8b949e;margin-top:2px}
+  .clear-history{background:none;border:1px solid #f8514933;color:#f85149;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:0.8rem;margin-left:auto;transition:all .2s}
+  .clear-history:hover{background:#f8514922;border-color:#f85149}
+  .prev-attempts{margin-top:24px;padding-top:20px;border-top:1px solid #21262d}
+  .prev-attempts h3{color:#58a6ff;font-size:1rem;margin-bottom:12px}
+
+  .q-nav{background:#0d1117;border-bottom:1px solid #21262d;padding:8px 24px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+  .q-nav-btn{width:32px;height:32px;border:1px solid #30363d;border-radius:6px;background:#161b22;color:#8b949e;font-size:0.75rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+  .q-nav-btn:hover{border-color:#58a6ff;color:#58a6ff}
+  .q-nav-btn.answered{background:#238636;border-color:#238636;color:#fff}
+  .q-nav-btn.current{border-color:#58a6ff;box-shadow:0 0 0 2px #58a6ff55}
+
+  .hidden{display:none}
+  .fade-in{animation:fadeIn .3s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+  @media (max-width:600px){
+    .container{padding:12px}
+    h1{font-size:1.4rem}
+    .timer-bar{padding:8px 12px}
+    .timer{font-size:1.1rem}
+    .progress-bar{width:120px}
+    .q-nav{padding:6px 12px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .q-nav-btn{width:28px;height:28px;font-size:0.7rem;flex-shrink:0}
+    .exam-card{padding:16px}
+    .card-stats{position:static;text-align:left;margin-bottom:8px;display:flex;gap:12px;flex-wrap:wrap}
+    .btn{padding:10px 24px;font-size:0.9rem}
+    .question-block{padding:16px}
+    .score-circle{width:120px;height:120px}
+    .score-num{font-size:2rem}
+  }
+</style>
+</head>
+<body>
+
+<div id="screen-select" class="container fade-in">
+  <h1>Claude Certification Mock Exams</h1>
+  <h2>Practice Test Platform</h2>
+  <p class="subtitle">Questions are shuffled each attempt. Unanswered questions count as wrong.</p>
+  <button class="history-btn" onclick="showHistory()">&#128202; View Progress</button>
+  <div class="exam-select" id="exam-list"></div>
+</div>
+
+<div id="screen-history" class="hidden">
+  <div class="container fade-in">
+    <button class="btn btn-back" onclick="backToSelect()">&#8592; Back to Exam Selection</button>
+    <h1>Progress Tracker</h1>
+    <div id="history-content"></div>
+  </div>
+</div>
+
+<div id="screen-exam" class="hidden">
+  <div class="sticky-top">
+    <div class="timer-bar">
+      <div>
+        <div class="exam-title" id="exam-name"></div>
+        <span class="timer" id="timer">30:00</span>
+      </div>
+      <div class="progress">
+        <span id="answered-count">0</span>/<span id="total-count">15</span> answered
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="q-nav" id="q-nav"></div>
+  </div>
+  <div class="container">
+    <button class="btn btn-back" onclick="confirmQuit()">&#8592; Quit Exam</button>
+    <div id="questions-container"></div>
+    <div class="submit-area">
+      <button class="btn btn-primary" onclick="submitExam()">Submit Exam</button>
+    </div>
+  </div>
+</div>
+
+<div id="screen-results" class="hidden">
+  <div class="container fade-in">
+    <button class="btn btn-back" onclick="backToSelect()">&#8592; Back to Exam Selection</button>
+    <div id="results-content"></div>
+  </div>
+</div>
+
+<script src="data-practice.js"></script>
+<script src="data-blog.js"></script>
+<script src="data-pdf.js"></script>
+<script src="data-credfarmer.js"></script>
+<script src="data-preporato.js"></script>
+<script src="data-dev-foundations.js"></script>
+<script>
+const EXAMS = [
+  {
+    name: "Mock Exam 1 — Architect Foundations",
+    desc: "Scenario-based: Customer Support, Claude Code, Multi-Agent Research, CI Reviews, Structured Extraction",
+    timeMinutes: 30,
+    source: "architect",
+    questions: [
+      {num:1,text:"The agent occasionally answers billing questions using an order it looked up three turns earlier for a different customer. What is the architectural fix?",options:["Increase the context window","Scope each conversation's context to one customer and clear or isolate prior lookups when the subject changes","Remove the lookup_order tool","Instruct the model to be careful about customer identity"],answer:1,domain:"Context Management & Reliability",explanation:"Cross-customer contamination is a context-scoping defect, not a window-size problem. The fix is isolating each customer's data in context so lookups from one conversation don't leak into another."},
+      {num:2,text:"process_refund fails intermittently because the billing backend times out. What should the tool return so the agent can behave sensibly?",options:["An empty string","A message asking the user to try later","A structured error with a category and a retryable flag, so the agent can retry or escalate deliberately","The exception stack trace"],answer:2,domain:"Tool Design & MCP Integration",explanation:"Structured errors with categories and retryable flags are what let an agent recover deliberately."},
+      {num:3,text:"A support agent resolves billing disputes without a person in the loop and has escalate_to_human available. Today it escalates whenever a conversation passes five turns, which sends routine cases to the queue while a dispute over an undocumented fee was resolved autonomously and wrongly. Which condition should route a ticket to escalation instead?",options:["The customer writes in a language the agent supports, since a reply in that language should be reviewed by someone who reads it fluently.","The order is more than thirty days old, since the policy window has closed and any adjustment is therefore an exception.","The conversation exceeds five turns, since length is a reliable indication that the agent is not converging on a resolution.","The request falls outside documented policy, or the agent cannot make progress after a bounded number of attempts, since neither case has a defined correct answer the agent can reach."],answer:3,domain:"Context Management & Reliability",explanation:"Policy gaps and lack of progress are the documented escalation triggers; turn counts and order age are not."},
+      {num:4,text:"The agent sometimes calls get_customer when it should call lookup_order. What is the most effective change?",options:["Rewrite both tool descriptions so each states precisely when it applies and how it differs from the other","Reorder the tools in the configuration","Merge them into one tool with a mode flag","Increase the model's temperature"],answer:0,domain:"Tool Design & MCP Integration",explanation:"Tool selection runs on descriptions, so differentiation is the fix for confusion between similar tools."},
+      {num:5,text:"Backend conventions should apply only when backend files are touched. Where do they belong?",options:["In the root CLAUDE.md so they are always available","In a path-scoped rule under .claude/rules/ with frontmatter matching backend paths","In each engineer's user-level configuration","In the repository wiki"],answer:1,domain:"Claude Code Configuration & Workflows",explanation:"Path-scoped rules load conditionally, which is exactly the stated requirement."},
+      {num:6,text:"A team is refactoring an authentication module that forty files import. One engineer wants Claude Code to begin editing immediately; another wants the approach agreed first. When is plan mode the appropriate choice over direct execution?",options:["For every change, since planning before editing is always the safer default.","Only when the model is unfamiliar with the language in use.","When the change is large or risky enough that a person should review the approach before any edits are made, so a wrong direction is caught early.","When the context window is nearly full, since planning summarizes the work."],answer:2,domain:"Claude Code Configuration & Workflows",explanation:"Plan mode is a human review gate for approach, warranted by risk rather than universally."},
+      {num:7,text:"The coordinator currently runs search, analysis, synthesis, and report as one long prompt chain it drives itself. Reports are late and a failure anywhere restarts the whole chain. What is the appropriate architecture?",options:["A single agent with a larger context window","A coordinator that invokes each stage as a subagent, passing only what the next stage needs, so a stage can be retried without replaying the others","Four independent agents that each write to a shared document","A fixed script with no model in the loop"],answer:1,domain:"Agentic Architecture & Orchestration",explanation:"Coordinator and subagent separation is what makes a stage independently retryable and keeps each context scoped to its own job."},
+      {num:8,text:"A research request arrives as one sentence covering three unrelated questions. The agent produces a single shallow answer. What should the design do before any searching begins?",options:["Decompose the request into separately answerable tasks, then dispatch each","Increase the number of search results per query","Ask the model to be more thorough","Run the same request three times and merge the answers"],answer:0,domain:"Agentic Architecture & Orchestration",explanation:"Task decomposition is the step that turns one compound request into work that can be dispatched, checked, and assembled."},
+      {num:9,text:"A report takes forty minutes to produce and the process is restarted by a nightly deployment. Work completed before the restart is lost. What should the architecture provide?",options:["A longer timeout on the deployment","Session state that is durable and resumable, so a restarted run continues from the last completed stage","A retry of the whole run","A warning to users not to submit requests at night"],answer:1,domain:"Agentic Architecture & Orchestration",explanation:"Resumption depends on state held outside the process, recorded per stage, so a restart costs one stage rather than the entire run."},
+      {num:10,text:"The coordinator must stop a subagent that has begun calling an external tool outside the scope of the request. Where does that control belong?",options:["In the subagent's system prompt","In a hook on tool invocation, which inspects the call and can block it before it runs","In a review of the final report","In the coordinator's instructions to the subagent"],answer:1,domain:"Agentic Architecture & Orchestration",explanation:"Interception at the point of the tool call is the only control that acts before the effect."},
+      {num:11,text:"The reviewer must emit results a pipeline can parse. Which invocation is correct?",options:["Interactive session with output redirected to a log","Plan mode with an approval step","A cron job that emails the transcript","Non-interactive print mode with JSON output and a schema"],answer:3,domain:"Claude Code Configuration & Workflows",explanation:"CI requires non-interactive invocation with structured, schema-validated output."},
+      {num:12,text:"Reviews flag many low-value style nits and engineers now ignore them. Which change addresses this?",options:["Define explicit review criteria and a severity bar in the prompt, with examples of in-scope and out-of-scope findings","Post findings to a separate channel","Run the review only on large pull requests","Cap output at five findings"],answer:0,domain:"Prompt Engineering & Structured Output",explanation:"Precision comes from explicit criteria and examples that draw the signal boundary."},
+      {num:13,text:"Some invoices legitimately lack a delivery date. How should the schema express this?",options:["Make the field required and let extraction fail","Make the field nullable so absence is recorded explicitly, with conditional validation where the document type requires it","Omit the field from the schema","Default it to today's date"],answer:1,domain:"Prompt Engineering & Structured Output",explanation:"Nullable fields record legitimate absence; required fields force fabrication or failure."},
+      {num:14,text:"An extraction pipeline reads contract terms into a fixed record. About four percent of responses come back as prose or as JSON that does not parse. Which loop gives the most reliable output?",options:["Generate, then have a person review every record before it is loaded.","Generate three times and take the majority answer.","Enforce a JSON schema through tool use, validate on receipt, and on failure retry with the validation error given back to the model.","Generate with temperature set to zero and accept the result."],answer:2,domain:"Prompt Engineering & Structured Output",explanation:"Schema enforcement plus a validation-retry loop is the reliability pattern."},
+      {num:15,text:"The extraction tool currently accepts a free-text field for the contract record and the pipeline parses it afterwards. Parsing fails on perhaps one record in thirty. What is the better tool design?",options:["A tool whose input schema declares the record's fields and types, so the model's arguments are validated before the tool runs","A more detailed description telling the model what format to use","A second tool that repairs malformed records","A retry when parsing fails"],answer:0,domain:"Tool Design & MCP Integration",explanation:"A declared schema makes the shape a contract the call is checked against, instead of a convention the prose asks for."}
+    ]
+  },
+  {
+    name: "Mock Exam 2 — Architect Foundations",
+    desc: "Standalone questions across all domains: Architecture, Claude Code, Prompt Engineering, Tool Design, Context Management",
+    timeMinutes: 30,
+    source: "architect",
+    questions: [
+      {num:1,text:"A pipeline has four steps whose order never varies and whose outputs are each checkable. What should it be?",options:["An agent that plans each run","Four agents, one per step","A deterministic workflow with model calls at defined points","A single prompt covering all four steps"],answer:2,domain:"Agentic Architecture & Orchestration",explanation:"A known fixed order is encoded rather than rediscovered, which is cheaper and testable per step."},
+      {num:2,text:"An architect splits a long-running research agent into a coordinator and three subagents, one per source type. Output quality falls: the subagents re-ask questions the coordinator had already resolved, and two of them contradict a scope constraint the user set in the opening turn. What is the principal cost of the decomposition that this failure illustrates?",options:["A subagent starts from the context its handoff carries and nothing more, so anything the coordinator established must be restated in the delegation itself.","A subagent must be given a larger model than the coordinator, because it receives less context.","A subagent cannot call tools of its own, so every tool result has to be fetched by the coordinator.","A subagent doubles the token cost of the work in every case."],answer:0,domain:"Agentic Architecture & Orchestration",explanation:"Delegation buys isolation and pays in context, which is why handoffs must be explicit."},
+      {num:3,text:"An autonomous step would modify production data. What does the architecture require?",options:["A more capable model","A longer system prompt describing caution","A retry policy","A checkpoint where a person authorizes the action, or a reversible mechanism"],answer:3,domain:"Agentic Architecture & Orchestration",explanation:"Irreversible external effects need an authorization boundary or reversibility, enforced outside the model."},
+      {num:4,text:"An agent in production produced a wrong refund once overnight. The on-call engineer has the final response, total tokens consumed, and model version. The run crossed four tool calls. Which additional artifact most directly supports diagnosing what went wrong?",options:["The final output the agent returned, read closely for internal inconsistencies.","A per-step trace recording each step's inputs, the tool calls it made and the outputs it received.","The total token count for the run, compared against the agent's historical average.","The model version the run executed on, checked against the release notes."],answer:1,domain:"Agentic Architecture & Orchestration",explanation:"A per-step trace reconstructs a nondeterministic run, which is what diagnosis needs."},
+      {num:5,text:"A team of eight engineers adopts Claude Code. Within a month their reviews fill with disagreements about conventions the team had already settled. Each engineer had told Claude the conventions themselves, slightly differently. Where should those repository-wide conventions live?",options:["In each developer's own local configuration.","In a CLAUDE.md committed to the repository.","In the team's chat channel as a pinned message.","In the CI configuration only."],answer:1,domain:"Claude Code Configuration & Workflows",explanation:"Committed project memory is shared, versioned, and reviewed with the code."},
+      {num:6,text:"A platform team wants to run Claude Code headlessly in CI. They want the first task to succeed unattended. Which of the four candidate tasks is best suited to headless execution?",options:["Exploratory debugging of an unfamiliar intermittent failure.","Designing the architecture of a new module.","Pair programming alongside a developer.","A repeatable, well-specified check that runs on every pull request, bounded in advance."],answer:3,domain:"Claude Code Configuration & Workflows",explanation:"Headless execution suits bounded, repeatable work that runs unattended."},
+      {num:7,text:"A team requires that every file Claude Code writes is formatted before it is committed. An instruction in CLAUDE.md works most of the time, but unformatted files still reach review. Which mechanism enforces it?",options:["A hook, which runs a deterministic action at a defined point in the lifecycle, independently of whether the model chose to take that action.","A skill, which stores reusable instructions the model can load when it recognizes the task calls for them.","Project memory, which holds context and conventions the model should apply across every session.","A model setting, which selects a more capable model so the instruction is followed reliably."],answer:0,domain:"Claude Code Configuration & Workflows",explanation:"Hooks execute as code at fixed points, which is how a guarantee is enforced."},
+      {num:8,text:"A pipeline needs output that always conforms to a fixed shape. What is the correct mechanism?",options:["Requesting the shape in the prompt and parsing the result","Post-processing prose with regular expressions","Declaring the shape as a schema the model must satisfy, and validating on receipt","Lowering the temperature"],answer:2,domain:"Prompt Engineering & Structured Output",explanation:"A declared schema makes the shape a contract rather than a request, and validation closes the loop."},
+      {num:9,text:"An extraction pipeline reads purchase-order numbers from supplier invoices. Some suppliers genuinely issue invoices with no purchase-order number. Downstream reconciliation cannot distinguish those from extraction failures. How should the schema handle a value the source may not contain?",options:["Omit the field from the output when no value is found.","Supply a plausible default such as the invoice number.","Return an empty string in all cases where no value was read.","Define an explicit representation for absence, so a genuine gap is distinguishable from a failure to extract."],answer:3,domain:"Prompt Engineering & Structured Output",explanation:"Absence must be representable so a genuine gap is distinguishable from a failure."},
+      {num:10,text:"Extraction succeeds on typical inputs and fails on unusual ones. What is the most effective response?",options:["Raise the temperature","Use a larger model","Add examples covering the unusual formats and state what to return when a field is missing","Ask the model to be careful with unusual inputs"],answer:2,domain:"Prompt Engineering & Structured Output",explanation:"The unusual cases fail because they were never specified, and examples plus a missing-value rule specify them."},
+      {num:11,text:"An agent exposes two retrieval tools whose descriptions read 'Retrieves account information' and 'Retrieves account history'. Logs show the model calls the first when the user asks about past transactions. What is the clearest sign that the tool surface itself needs redesign?",options:["The surface exposes more than five tools.","The model repeatedly selects a tool that cannot satisfy the request, which means the descriptions do not distinguish the tools from one another.","The tools are implemented in different backing services.","The tools return large payloads."],answer:1,domain:"Tool Design & MCP Integration",explanation:"Repeated wrong selection indicates the tools are not distinguishable from their descriptions."},
+      {num:12,text:"An operations agent is given a tool that permanently deletes customer records. The team wants a guarantee that it can only delete records belonging to the tenant whose request is being handled. How should that constraint be imposed?",options:["By enforcing authorization and tenant scope outside the model, in the layer that executes the call.","By writing a description that warns the model to use the tool carefully.","By requiring more parameters on the call.","By declaring it last among the tools."],answer:0,domain:"Tool Design & MCP Integration",explanation:"Destructive capability is bounded by the surrounding system, since a description is a request rather than a control."},
+      {num:13,text:"An MCP integration exposes an entire database through one general query tool. What is the architectural concern?",options:["The model's authority is unbounded, and least privilege cannot be applied","It will be slow","It uses too many tokens","It cannot return structured output"],answer:0,domain:"Tool Design & MCP Integration",explanation:"A single unrestricted tool removes the ability to scope what the model may reach."},
+      {num:14,text:"An agent must answer a question about a repository of nine thousand files. Reading the tree into context is not possible. What does the design do instead?",options:["Raise the context limit and read as much of the tree as fits","Search and read selectively, pulling in only the files a step actually needs and discarding them once their finding is recorded","Summarize every file once and keep all the summaries in context","Split the repository across nine agents"],answer:1,domain:"Context Management & Reliability",explanation:"Exploration at this size is a retrieval problem: the agent reads what the current step needs and keeps the finding rather than the file."},
+      {num:15,text:"A long-running agent session crosses a compaction boundary. Before it, the user had ruled out one vendor on legal grounds and capped the budget. After it, the agent recommends the excluded vendor and exceeds the cap. What must happen for state like this to survive compaction?",options:["Nothing further is required, because the model retains the constraints that matter.","The context window must be enlarged, so the session never hits a compaction boundary.","The decisions and constraints that must persist are written into an explicit carried-forward summary, because compaction is lossy by design.","The run must restart from the beginning."],answer:2,domain:"Context Management & Reliability",explanation:"Compaction is lossy, so persistence must be deliberate."}
+    ]
+  },
+  {
+    name: "Mock Exam 3 — Architect Foundations",
+    desc: "Final readiness check covering all domains with fresh questions",
+    timeMinutes: 30,
+    source: "architect",
+    questions: [
+      {num:1,text:"An agentic design calls the same expensive tool repeatedly with identical arguments. What does this indicate?",options:["Healthy retry behavior","The tool is too fast","The agent is not retaining or reusing the result, which points at the state design","The model is too capable"],answer:2,domain:"Agentic Architecture & Orchestration",explanation:"Repeating an identical call means the prior result is not available to the agent, which is a state problem."},
+      {num:2,text:"An architect is splitting a compliance review agent. One line of work reads the full policy corpus; the other drafts customer-facing wording. Both currently run in one context, and the drafts have started quoting internal policy language verbatim. What determines whether two lines of work belong in separate subagents?",options:["Whether each needs context the other would pollute, since isolation is the thing a separate context actually buys.","Their combined length, since two lines of work that together exceed the window have to be separated.","Whether they use different tools.","Whether they can run in parallel."],answer:0,domain:"Agentic Architecture & Orchestration",explanation:"Context isolation is the reason subagents exist."},
+      {num:3,text:"An operations agent closes expense reports autonomously, including issuing reimbursements. Finance wants the design to make a wrong decision cheap rather than rare. Which design most reduces the cost of a wrong autonomous decision?",options:["Moving to a larger model, so that the rate of wrong decisions falls.","Writing a longer prompt that enumerates the cases the agent has previously got wrong.","Giving the agent more tools to gather evidence before committing.","Making the action reversible, or gating it behind confirmation, so a wrong decision can be undone or caught before it takes effect."],answer:3,domain:"Agentic Architecture & Orchestration",explanation:"Reversibility and gating bound the consequence, which is what the risk is."},
+      {num:4,text:"A CLAUDE.md has grown to several thousand lines. What is the likely effect?",options:["Better results, because more context is available","The instructions that matter compete with material that no longer applies","No effect, since it is read once","Faster responses"],answer:1,domain:"Claude Code Configuration & Workflows",explanation:"Project memory is context and dilutes like any other."},
+      {num:5,text:"An engineer proposes committing a skill to the team repository. What should be true of it before it is committed?",options:["It is long enough to be useful.","It encodes a procedure the team genuinely repeats, and it is reviewable.","It is written by the most senior engineer available.","It covers every edge case the team can foresee."],answer:1,domain:"Claude Code Configuration & Workflows",explanation:"A shared skill is justified by genuine repetition and must be reviewable like code."},
+      {num:6,text:"A team keeps its Claude Code conventions in each developer's local configuration. New joiners get different behavior, a convention changed in April is still applied by two machines, and the CI job follows none of them. Why is committed configuration preferable?",options:["It is faster to load.","It uses less context.","It cannot be overridden.","It is versioned, reviewed, and applies to everyone including automation, so a convention changes once and takes effect everywhere."],answer:3,domain:"Claude Code Configuration & Workflows",explanation:"Shared, reviewed, versioned context is what makes a convention hold across people and CI."},
+      {num:7,text:"A schema-validated response fails validation once in every few hundred calls. What is the correct handling?",options:["Define a fallback path: retry, then fail explicitly rather than passing invalid data on","Ignore it, since the rate is low","Disable validation to avoid the failures","Increase the output token limit"],answer:0,domain:"Prompt Engineering & Structured Output",explanation:"A rare failure still needs a defined path, and silently passing invalid data is the outcome to prevent."},
+      {num:8,text:"A pipeline asks Claude for a structured record, passes it to an enrichment step, then writes it to a warehouse. Validation currently happens at the warehouse. A field that arrives as a string where a number is expected surfaces as a failed load hours later. What is the advantage of validating at the boundary instead?",options:["It is cheaper, since one validation at the point of receipt replaces repeated checks.","It removes the need for a schema.","The failure is caught where it can still be retried or rejected, before it contaminates the steps that run after it.","It improves the model's accuracy."],answer:2,domain:"Prompt Engineering & Structured Output",explanation:"Catching at the boundary contains the fault."},
+      {num:9,text:"A structured extraction must record where in the source each value came from. What does this require?",options:["A larger model","A longer prompt","A second extraction pass","The schema to include a provenance field the model must populate"],answer:3,domain:"Prompt Engineering & Structured Output",explanation:"Anything the output must carry has to be part of the declared shape."},
+      {num:10,text:"Two tools do nearly the same thing with different names. What is the architectural fault?",options:["Duplication of code","Higher latency","The model has no reliable basis for choosing between them","Increased token cost"],answer:2,domain:"Tool Design & MCP Integration",explanation:"Ambiguity at the point of selection is the fault, because the model chooses from descriptions."},
+      {num:11,text:"An agent calls a tool with a date range the backing service cannot serve, because the range predates the data. The tool currently returns the nearest range it does hold. The agent presents those figures as the answer. What should a tool do when given arguments it cannot satisfy?",options:["Return the closest result it can produce.","Return a clear error stating what was wrong with the arguments, so the model can correct the call.","Return an empty result.","Raise an exception that terminates the run."],answer:1,domain:"Tool Design & MCP Integration",explanation:"An informative error keeps the model able to adapt."},
+      {num:12,text:"An MCP tool exposes a write operation that the use case never needs. What should happen?",options:["Remove it, because unused authority is unnecessary risk","Leave it, since it may be useful later","Document that it should not be used","Rename it to discourage use"],answer:0,domain:"Tool Design & MCP Integration",explanation:"Authority that is not needed should not be granted."},
+      {num:13,text:"An agent has been running for forty minutes against a large migration. The operator wants to know the earliest point at which to intervene. What is the earliest reliable signal that context management has failed?",options:["The agent begins repeating work it has already done, or contradicting decisions it made earlier in the run.","The run takes longer than the team expected.","Token cost rises above the budget set for the run.","A tool returns an error."],answer:0,domain:"Context Management & Reliability",explanation:"Repetition and self-contradiction are the behavioral signature of lost state."},
+      {num:14,text:"An agent is asked to triage an inbox and stops when it runs out of messages, reporting success. Half the messages were left unanswered because a tool was failing silently. Why is a defined success criterion necessary?",options:["It reduces token cost.","Without it there is no way to tell completion from failure, so the system cannot stop correctly or be measured against what it was asked to do.","It makes the prompt shorter.","It is required by the platform."],answer:1,domain:"Context Management & Reliability",explanation:"Termination and measurement both depend on a definition of done."},
+      {num:15,text:"An operator wants to try two different remediation plans from the same point in a long-running agent session, and compare where each ends up, without running the first forty minutes again. What does the architecture need?",options:["Two agents started from the beginning with different prompts","Forking the session: branching from a saved state so each branch continues from the same history independently","Undoing the agent's last few steps and retrying","A longer context window so both plans fit in one session"],answer:1,domain:"Agentic Architecture & Orchestration",explanation:"Comparing alternatives from a shared history is what forking a saved session state provides."}
+    ]
+  }
+];
+
+function getAllExams() {
+  const all = [...EXAMS];
+  if (typeof EXAM_PRACTICE !== 'undefined') all.push(EXAM_PRACTICE);
+  if (typeof EXAM_PDF !== 'undefined') all.push(EXAM_PDF);
+  if (typeof EXAM_BLOG !== 'undefined') all.push(EXAM_BLOG);
+  if (typeof EXAM_CREDFARMER !== 'undefined') all.push(EXAM_CREDFARMER);
+  if (typeof EXAM_PREPORATO !== 'undefined') all.push(EXAM_PREPORATO);
+  if (typeof DEV_MOCK_1 !== 'undefined') all.push(DEV_MOCK_1);
+  if (typeof DEV_MOCK_2 !== 'undefined') all.push(DEV_MOCK_2);
+  if (typeof DEV_MOCK_3 !== 'undefined') all.push(DEV_MOCK_3);
+  if (typeof DEV_PRACTICE !== 'undefined') all.push(DEV_PRACTICE);
+  return all;
+}
+
+let currentExam = null;
+let currentQuestions = [];
+let timerInterval = null;
+let timeLeft = 0;
+let totalTime = 0;
+let userAnswers = {};
+let examSubmitted = false;
+
+function renderExamList() {
+  const list = document.getElementById('exam-list');
+  const exams = getAllExams();
+
+  const groups = {developer: [], architect: []};
+  exams.forEach((exam, idx) => {
+    const src = exam.source || 'other';
+    if (groups[src]) groups[src].push({exam, idx});
+    else { groups[src] = [{exam, idx}]; }
+  });
+
+  const sections = [
+    {key: 'developer', label: 'Certified Developer — Foundations'},
+    {key: 'architect', label: 'Architect Foundations'},
+  ];
+
+  const history = getHistory();
+  const statsByExam = {};
+  history.forEach(a => {
+    if (!statsByExam[a.examName]) statsByExam[a.examName] = [];
+    statsByExam[a.examName].push(a.score);
+  });
+
+  let html = '';
+  sections.forEach(sec => {
+    const items = (groups[sec.key] || []).sort((a, b) => {
+      const aMock = /mock/i.test(a.exam.name) ? 0 : 1;
+      const bMock = /mock/i.test(b.exam.name) ? 0 : 1;
+      if (aMock !== bMock) return aMock - bMock;
+      return a.exam.questions.length - b.exam.questions.length;
+    });
+    if (!items.length) return;
+    const totalQs = items.reduce((s, i) => s + i.exam.questions.length, 0);
+    html += `<div class="section-group">
+      <div class="section-toggle" onclick="toggleSection('${sec.key}')">
+        <h3>${sec.label}</h3>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span class="toggle-info">${items.length} exams · ${totalQs} questions</span>
+          <span class="arrow" id="arrow-${sec.key}">▶</span>
+        </div>
+      </div>
+      <div class="section-cards" id="cards-${sec.key}">`;
+    items.forEach(({exam, idx}) => {
+      const qCount = exam.questions.length;
+      const hasSelectTwo = exam.questions.some(q => q.selectTwo);
+      const scores = statsByExam[exam.name];
+      let statsHtml = '';
+      if (scores && scores.length) {
+        const latest = scores[scores.length - 1];
+        const best = Math.max(...scores);
+        const avg = Math.round(scores.reduce((s, v) => s + v, 0) / scores.length);
+        statsHtml = `<div class="card-stats">Attempts: <strong>${scores.length}</strong><br>Latest: <strong>${latest}%</strong><br>Best: <strong>${best}%</strong><br>Avg: <strong>${avg}%</strong></div>`;
+      }
+      html += `<div class="exam-card" onclick="startExam(${idx})">
+        ${statsHtml}
+        <h3>${exam.name}</h3>
+        <p>${exam.desc || ''}</p>
+        <span class="badge">${qCount} questions</span>
+        <span class="badge green">${exam.timeMinutes || exam.time || 30} min</span>
+        ${hasSelectTwo ? '<span class="badge orange">includes select-two</span>' : ''}
+      </div>`;
+    });
+    html += '</div></div>';
+  });
+
+  list.innerHTML = html;
+}
+
+function toggleSection(key) {
+  const cards = document.getElementById('cards-' + key);
+  const arrow = document.getElementById('arrow-' + key);
+  const isOpen = cards.classList.contains('open');
+  cards.classList.toggle('open');
+  arrow.classList.toggle('open');
+}
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startExam(idx) {
+  const exams = getAllExams();
+  const exam = exams[idx];
+  currentExam = exam;
+  currentQuestions = shuffleArray(exam.questions);
+  userAnswers = {};
+  examSubmitted = false;
+  timeLeft = (exam.timeMinutes || exam.time || 30) * 60;
+  totalTime = timeLeft;
+
+  document.getElementById('exam-name').textContent = exam.name;
+  document.getElementById('total-count').textContent = currentQuestions.length;
+  document.getElementById('screen-select').classList.add('hidden');
+  document.getElementById('screen-exam').classList.remove('hidden');
+  document.getElementById('screen-results').classList.add('hidden');
+
+  renderQuestions();
+  startTimer();
+  window.scrollTo(0, 0);
+}
+
+function renderQNav() {
+  const nav = document.getElementById('q-nav');
+  nav.innerHTML = currentQuestions.map((_, i) => {
+    const answered = userAnswers[i] !== undefined;
+    return `<button class="q-nav-btn ${answered ? 'answered' : ''}" id="qnav-${i}" onclick="scrollToQ(${i})" title="Question ${i + 1}">${i + 1}</button>`;
+  }).join('');
+}
+
+function updateQNav() {
+  currentQuestions.forEach((_, i) => {
+    const btn = document.getElementById('qnav-' + i);
+    if (btn) btn.classList.toggle('answered', userAnswers[i] !== undefined);
+  });
+}
+
+function scrollToQ(idx) {
+  const el = document.getElementById('qblock-' + idx);
+  if (!el) return;
+  const timer = document.querySelector('.timer-bar');
+  const nav = document.getElementById('q-nav');
+  const offset = (timer ? timer.offsetHeight : 0) + (nav ? nav.offsetHeight : 0) + 8;
+  const top = el.getBoundingClientRect().top + window.scrollY - offset;
+  window.scrollTo({ top, behavior: 'smooth' });
+}
+
+function renderQuestions() {
+  const container = document.getElementById('questions-container');
+  const letters = ['A', 'B', 'C', 'D', 'E'];
+  container.innerHTML = '';
+
+  currentQuestions.forEach((q, i) => {
+    const isMulti = q.selectTwo;
+    const block = document.createElement('div');
+    block.className = 'question-block';
+    block.id = `qblock-${i}`;
+    block.innerHTML = `
+      <div class="q-number">Question ${i + 1} of ${currentQuestions.length}${isMulti ? '<span class="select-two-badge">Select Two</span>' : ''}</div>
+      <div class="q-text">${escapeHtml(q.text || q.q)}</div>
+      <div class="options">
+        ${q.options.map((opt, j) => `
+          <label class="option" id="opt-${i}-${j}" onclick="selectOption(${i}, ${j}, ${isMulti})">
+            <input type="${isMulti ? 'checkbox' : 'radio'}" name="q${i}" value="${j}">
+            <div class="${isMulti ? 'checkbox' : 'radio'}"></div>
+            <span class="option-text"><strong>${letters[j]}.</strong> ${escapeHtml(opt)}</span>
+          </label>
+        `).join('')}
+      </div>
+    `;
+    container.appendChild(block);
+  });
+  renderQNav();
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function selectOption(qIdx, optIdx, isMulti) {
+  if (isMulti) {
+    if (!userAnswers[qIdx]) userAnswers[qIdx] = [];
+    const arr = userAnswers[qIdx];
+    const pos = arr.indexOf(optIdx);
+    if (pos > -1) {
+      arr.splice(pos, 1);
+      document.getElementById(`opt-${qIdx}-${optIdx}`).classList.remove('selected');
+    } else {
+      if (arr.length >= 2) {
+        const removed = arr.shift();
+        document.getElementById(`opt-${qIdx}-${removed}`).classList.remove('selected');
+      }
+      arr.push(optIdx);
+      document.getElementById(`opt-${qIdx}-${optIdx}`).classList.add('selected');
+    }
+    if (arr.length === 0) delete userAnswers[qIdx];
+  } else {
+    userAnswers[qIdx] = optIdx;
+    const q = currentQuestions[qIdx];
+    q.options.forEach((_, j) => {
+      document.getElementById(`opt-${qIdx}-${j}`).classList.remove('selected');
+    });
+    document.getElementById(`opt-${qIdx}-${optIdx}`).classList.add('selected');
+  }
+
+  document.getElementById(`qblock-${qIdx}`).classList.toggle('answered', userAnswers[qIdx] !== undefined);
+  updateProgress();
+}
+
+function updateProgress() {
+  const count = Object.keys(userAnswers).length;
+  document.getElementById('answered-count').textContent = count;
+  document.getElementById('progress-fill').style.width = `${(count / currentQuestions.length) * 100}%`;
+  updateQNav();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      doSubmit();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timeLeft / 60);
+  const s = timeLeft % 60;
+  const el = document.getElementById('timer');
+  el.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  el.classList.remove('warning', 'danger');
+  if (timeLeft <= 120) el.classList.add('danger');
+  else if (timeLeft <= 300) el.classList.add('warning');
+}
+
+function confirmQuit() {
+  if (confirm('Quit this exam? Your progress will be lost.')) {
+    clearInterval(timerInterval);
+    backToSelect();
+  }
+}
+
+function backToSelect() {
+  document.getElementById('screen-select').classList.remove('hidden');
+  document.getElementById('screen-exam').classList.add('hidden');
+  document.getElementById('screen-results').classList.add('hidden');
+  document.getElementById('screen-history').classList.add('hidden');
+  renderExamList();
+}
+
+function submitExam() {
+  const unanswered = currentQuestions.length - Object.keys(userAnswers).length;
+  const msg = unanswered > 0
+    ? `Submit? ${unanswered} unanswered question${unanswered > 1 ? 's' : ''} will be marked wrong.`
+    : 'Submit your exam?';
+  if (!confirm(msg)) return;
+  doSubmit();
+}
+
+function doSubmit() {
+  if (examSubmitted) return;
+  examSubmitted = true;
+  clearInterval(timerInterval);
+  const letters = ['A', 'B', 'C', 'D', 'E'];
+  let correct = 0;
+  const wrong = [];
+  const domainScores = {};
+  const timeTaken = totalTime - timeLeft;
+
+  currentQuestions.forEach((q, i) => {
+    if (!domainScores[q.domain]) domainScores[q.domain] = { correct: 0, total: 0 };
+    domainScores[q.domain].total++;
+
+    let isCorrect = false;
+    if (q.selectTwo) {
+      const ua = userAnswers[i] || [];
+      const ca = q.answers || [];
+      isCorrect = ua.length === ca.length && ua.sort().join() === [...ca].sort().join();
+    } else {
+      isCorrect = userAnswers[i] === q.answer;
+    }
+
+    if (isCorrect) {
+      correct++;
+      domainScores[q.domain].correct++;
+    } else {
+      wrong.push({ idx: i, question: q, userAnswer: userAnswers[i] });
+    }
+  });
+
+  const total = currentQuestions.length;
+  const pct = Math.round((correct / total) * 100);
+  let level, levelClass;
+  if (pct >= 85) { level = 'Comfortable! Review misses, then book the exam.'; levelClass = 'pass'; }
+  else if (pct >= 65) { level = 'Close. Work the domains where you lost points.'; levelClass = 'close'; }
+  else { level = 'More study needed. Review explanations carefully.'; levelClass = 'fail'; }
+
+  const mins = Math.floor(timeTaken / 60);
+  const secs = timeTaken % 60;
+
+  let html = `
+    <div class="results-header">
+      <div class="score-circle ${levelClass}">
+        <div class="score-num">${correct}/${total}</div>
+        <div class="score-label">${pct}%</div>
+      </div>
+      <div class="score-msg ${levelClass}">${level}</div>
+      <div class="time-taken">Time taken: ${mins}m ${secs}s</div>
+    </div>
+
+    <div class="domain-breakdown">
+      <h3>Score by Domain</h3>
+      ${Object.entries(domainScores).sort((a,b) => a[0].localeCompare(b[0])).map(([domain, s]) => {
+        const dp = Math.round((s.correct / s.total) * 100);
+        const cls = dp >= 80 ? 'good' : dp >= 50 ? 'ok' : 'bad';
+        return `<div class="domain-row">
+          <span class="domain-name">${domain}</span>
+          <span class="domain-score ${cls}">${s.correct}/${s.total} (${dp}%)</span>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+
+  if (wrong.length > 0) {
+    html += `<div class="wrong-section"><h3>${wrong.length} Question${wrong.length > 1 ? 's' : ''} to Review</h3>`;
+    wrong.forEach(w => {
+      const q = w.question;
+      let userLabel, correctLabel;
+
+      if (q.selectTwo) {
+        const ua = Array.isArray(w.userAnswer) ? w.userAnswer : [];
+        userLabel = ua.length > 0 ? ua.map(j => `${letters[j]}. ${q.options[j]}`).join(' & ') : '(Not answered)';
+        correctLabel = (q.answers || []).map(j => `${letters[j]}. ${q.options[j]}`).join(' & ');
+      } else {
+        userLabel = w.userAnswer !== undefined ? `${letters[w.userAnswer]}. ${q.options[w.userAnswer]}` : '(Not answered)';
+        correctLabel = `${letters[q.answer]}. ${q.options[q.answer]}`;
+      }
+
+      html += `
+        <div class="wrong-block fade-in">
+          <span class="domain-tag">${q.domain}</span>
+          <div class="q-number">Question ${w.idx + 1}</div>
+          <div class="q-text">${escapeHtml(q.text || q.q)}</div>
+          <div class="your-answer">Your answer: ${escapeHtml(userLabel)}</div>
+          <div class="correct-answer">Correct answer: ${escapeHtml(correctLabel)}</div>
+          <div class="explanation"><strong>Explanation:</strong> ${escapeHtml(q.explanation || '')}</div>
+        </div>
+      `;
+    });
+    html += '</div>';
+  } else {
+    html += '<div style="text-align:center;padding:40px;color:#3fb950;font-size:1.2rem">Perfect score! All questions correct.</div>';
+  }
+
+  if (correct > 0) {
+    html += `<div style="text-align:center;margin:24px 0"><button class="history-btn" onclick="toggleCorrectSection()" id="toggle-correct-btn">Show ${correct} Correct Answer${correct > 1 ? 's' : ''} with Explanations</button></div>`;
+    html += `<div class="wrong-section" id="correct-section" style="display:none"><h3 style="color:#3fb950">${correct} Correct Answer${correct > 1 ? 's' : ''}</h3>`;
+    currentQuestions.forEach((q, i) => {
+      let isCorrect = false;
+      if (q.selectTwo) {
+        const ua = userAnswers[i] || [];
+        const ca = q.answers || [];
+        isCorrect = ua.length === ca.length && [...ua].sort().join() === [...ca].sort().join();
+      } else {
+        isCorrect = userAnswers[i] === q.answer;
+      }
+      if (!isCorrect) return;
+
+      let correctLabel;
+      if (q.selectTwo) {
+        correctLabel = (q.answers || []).map(j => `${letters[j]}. ${q.options[j]}`).join(' & ');
+      } else {
+        correctLabel = `${letters[q.answer]}. ${q.options[q.answer]}`;
+      }
+
+      html += `
+        <div class="wrong-block fade-in" style="border-left-color:#3fb950">
+          <span class="domain-tag">${q.domain}</span>
+          <div class="q-number" style="color:#3fb950">Question ${i + 1}</div>
+          <div class="q-text">${escapeHtml(q.text || q.q)}</div>
+          <div class="correct-answer">Answer: ${escapeHtml(correctLabel)}</div>
+          <div class="explanation"><strong>Explanation:</strong> ${escapeHtml(q.explanation || '')}</div>
+        </div>
+      `;
+    });
+    html += '</div>';
+  }
+
+  const wrongDetails = wrong.map(w => {
+    const q = w.question;
+    let userLabel, correctLabel;
+    if (q.selectTwo) {
+      const ua = Array.isArray(w.userAnswer) ? w.userAnswer : [];
+      userLabel = ua.length > 0 ? ua.map(j => `${letters[j]}. ${q.options[j]}`).join(' & ') : '(Not answered)';
+      correctLabel = (q.answers || []).map(j => `${letters[j]}. ${q.options[j]}`).join(' & ');
+    } else {
+      userLabel = w.userAnswer !== undefined ? `${letters[w.userAnswer]}. ${q.options[w.userAnswer]}` : '(Not answered)';
+      correctLabel = `${letters[q.answer]}. ${q.options[q.answer]}`;
+    }
+    return { qNum: w.idx + 1, text: q.text || q.q, domain: q.domain, userAnswer: userLabel, correctAnswer: correctLabel, explanation: q.explanation || '' };
+  });
+  const correctDetails = [];
+  currentQuestions.forEach((q, i) => {
+    let isCorrect = false;
+    if (q.selectTwo) {
+      const ua = userAnswers[i] || [];
+      const ca = q.answers || [];
+      isCorrect = ua.length === ca.length && [...ua].sort().join() === [...ca].sort().join();
+    } else {
+      isCorrect = userAnswers[i] === q.answer;
+    }
+    if (!isCorrect) return;
+    let correctLabel;
+    if (q.selectTwo) {
+      correctLabel = (q.answers || []).map(j => `${letters[j]}. ${q.options[j]}`).join(' & ');
+    } else {
+      correctLabel = `${letters[q.answer]}. ${q.options[q.answer]}`;
+    }
+    correctDetails.push({ qNum: i + 1, text: q.text || q.q, domain: q.domain, correctAnswer: correctLabel, explanation: q.explanation || '' });
+  });
+  saveAttempt(currentExam.name, currentExam.source || 'other', pct, correct, total, timeTaken, wrongDetails, domainScores, correctDetails);
+
+  const prevAttempts = getHistory().filter(a => a.examName === currentExam.name).slice(0, -1).reverse();
+  if (prevAttempts.length > 0) {
+    html += `<div class="prev-attempts"><h3>Previous Attempts</h3><table class="attempt-table">
+      <tr><th>#</th><th>Date</th><th>Score</th><th>Time</th></tr>`;
+    prevAttempts.forEach((a, i) => {
+      const d = new Date(a.date);
+      const cls = a.score >= 85 ? 'score-pass' : a.score >= 65 ? 'score-close' : 'score-fail';
+      const m = Math.floor(a.timeTaken / 60);
+      const s = a.timeTaken % 60;
+      html += `<tr><td>${prevAttempts.length - i}</td><td>${d.toLocaleDateString()} ${d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</td><td class="${cls}">${a.score}%</td><td>${m}m ${s}s</td></tr>`;
+    });
+    html += '</table></div>';
+  }
+
+  document.getElementById('screen-exam').classList.add('hidden');
+  document.getElementById('screen-results').classList.remove('hidden');
+  document.getElementById('results-content').innerHTML = html;
+  window.scrollTo(0, 0);
+}
+
+function toggleCorrectSection() {
+  toggleHiddenSection('correct-section', 'toggle-correct-btn');
+}
+function toggleDrillCorrect() {
+  toggleHiddenSection('drill-correct-section', 'drill-correct-btn');
+}
+function toggleHiddenSection(secId, btnId) {
+  const sec = document.getElementById(secId);
+  const btn = document.getElementById(btnId);
+  if (sec.style.display === 'none') {
+    sec.style.display = '';
+    btn.textContent = btn.textContent.replace('Show', 'Hide');
+  } else {
+    sec.style.display = 'none';
+    btn.textContent = btn.textContent.replace('Hide', 'Show');
+  }
+}
+
+function getHistory() {
+  try { return JSON.parse(localStorage.getItem('quiz-history') || '[]'); }
+  catch { return []; }
+}
+
+function saveAttempt(examName, source, score, correct, total, timeTaken, wrongDetails, domainScores, correctDetails) {
+  const history = getHistory();
+  history.push({ examName, source, score, correct, total, timeTaken, date: new Date().toISOString(), wrong: wrongDetails || [], domains: domainScores || {}, correctQs: correctDetails || [] });
+  try { localStorage.setItem('quiz-history', JSON.stringify(history)); }
+  catch (e) { alert('Could not save attempt — storage is full. Try clearing old history.'); }
+}
+
+function clearAllHistory() {
+  if (!confirm('Clear all attempt history? This cannot be undone.')) return;
+  localStorage.removeItem('quiz-history');
+  showHistory();
+}
+
+function drillIntoAttempt(gi) {
+  const history = getHistory();
+  const a = history[gi];
+  if (!a) return;
+
+  const d = new Date(a.date);
+  const m = Math.floor(a.timeTaken / 60);
+  const s = a.timeTaken % 60;
+  const cls = a.score >= 85 ? 'score-pass' : a.score >= 65 ? 'score-close' : 'score-fail';
+  const wrongCount = a.wrong ? a.wrong.length : (a.total - a.correct);
+
+  let html = `<button class="btn btn-back" onclick="renderHistoryDashboard('exam')" style="margin-bottom:16px">&#8592; Back to Progress</button>`;
+  html += `<div class="history-card" style="margin-bottom:20px">
+    <h4>${escapeHtml(a.examName)}</h4>
+    <div class="stats">
+      <span class="stat">Date: <b>${d.toLocaleDateString()} ${d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</b></span>
+      <span class="stat">Score: <b class="${cls}">${a.score}% (${a.correct}/${a.total})</b></span>
+      <span class="stat">Time: <b>${m}m ${s}s</b></span>
+      <span class="stat">Wrong: <b style="color:#f85149">${wrongCount}</b></span>
+    </div>
+  </div>`;
+
+  if (a.domains && Object.keys(a.domains).length > 0) {
+    html += `<div class="domain-breakdown"><h3>Score by Domain</h3>`;
+    Object.entries(a.domains).sort((x, y) => x[0].localeCompare(y[0])).forEach(([domain, ds]) => {
+      const dp = Math.round((ds.correct / ds.total) * 100);
+      const dcls = dp >= 80 ? 'good' : dp >= 50 ? 'ok' : 'bad';
+      html += `<div class="domain-row"><span class="domain-name">${escapeHtml(domain)}</span><span class="domain-score ${dcls}">${ds.correct}/${ds.total} (${dp}%)</span></div>`;
+    });
+    html += '</div>';
+  }
+
+  if (a.wrong && a.wrong.length > 0) {
+    html += `<div class="wrong-section" style="margin-top:24px"><h3>${a.wrong.length} Wrong Answer${a.wrong.length > 1 ? 's' : ''}</h3>`;
+    a.wrong.forEach(w => {
+      html += `
+        <div class="wrong-block fade-in">
+          <span class="domain-tag">${escapeHtml(w.domain || '')}</span>
+          <div class="q-number">Question ${w.qNum}</div>
+          <div class="q-text">${escapeHtml(w.text)}</div>
+          <div class="your-answer">Your answer: ${escapeHtml(w.userAnswer)}</div>
+          <div class="correct-answer">Correct answer: ${escapeHtml(w.correctAnswer)}</div>
+          <div class="explanation"><strong>Explanation:</strong> ${escapeHtml(w.explanation)}</div>
+        </div>
+      `;
+    });
+    html += '</div>';
+  } else if (wrongCount > 0) {
+    html += `<div style="text-align:center;padding:30px;color:#8b949e;border:1px dashed #30363d;border-radius:12px;margin-top:20px">
+      <p>Detailed wrong answers not available for this attempt.</p>
+      <p style="font-size:0.85rem;margin-top:4px">Retake this exam to get full question-level breakdown.</p>
+    </div>`;
+  }
+
+  if (a.correctQs && a.correctQs.length > 0) {
+    html += `<div style="text-align:center;margin:24px 0"><button class="history-btn" onclick="toggleDrillCorrect()" id="drill-correct-btn">Show ${a.correctQs.length} Correct Answer${a.correctQs.length > 1 ? 's' : ''} with Explanations</button></div>`;
+    html += `<div class="wrong-section" id="drill-correct-section" style="display:none"><h3 style="color:#3fb950">${a.correctQs.length} Correct Answer${a.correctQs.length > 1 ? 's' : ''}</h3>`;
+    a.correctQs.forEach(c => {
+      html += `
+        <div class="wrong-block fade-in" style="border-left-color:#3fb950">
+          <span class="domain-tag">${escapeHtml(c.domain || '')}</span>
+          <div class="q-number" style="color:#3fb950">Question ${c.qNum}</div>
+          <div class="q-text">${escapeHtml(c.text)}</div>
+          <div class="correct-answer">Answer: ${escapeHtml(c.correctAnswer)}</div>
+          <div class="explanation"><strong>Explanation:</strong> ${escapeHtml(c.explanation)}</div>
+        </div>
+      `;
+    });
+    html += '</div>';
+  }
+
+  document.getElementById('history-content').innerHTML = html;
+  window.scrollTo(0, 0);
+}
+
+function showHistory() {
+  document.getElementById('screen-select').classList.add('hidden');
+  document.getElementById('screen-history').classList.remove('hidden');
+  renderHistoryDashboard('exam');
+}
+
+function renderHistoryDashboard(groupBy) {
+  const history = getHistory();
+  const container = document.getElementById('history-content');
+
+  if (history.length === 0) {
+    container.innerHTML = '<div style="text-align:center;padding:60px 20px;color:#8b949e"><p style="font-size:1.1rem;margin-bottom:8px">No attempts yet</p><p>Complete an exam to start tracking your progress.</p></div>';
+    return;
+  }
+
+  const scores = history.map(a => a.score);
+  const avgScore = Math.round(scores.reduce((s, v) => s + v, 0) / scores.length);
+  const bestScore = Math.max(...scores);
+
+  let html = `<div class="summary-row">
+    <div class="summary-stat"><div class="num">${history.length}</div><div class="label">Total Attempts</div></div>
+    <div class="summary-stat"><div class="num">${avgScore}%</div><div class="label">Average Score</div></div>
+    <div class="summary-stat"><div class="num">${bestScore}%</div><div class="label">Best Score</div></div>
+  </div>`;
+
+  html += `<div style="display:flex;align-items:center;margin-bottom:20px">
+    <div class="history-tabs">
+      <div class="history-tab ${groupBy === 'exam' ? 'active' : ''}" onclick="renderHistoryDashboard('exam')">By Exam</div>
+      <div class="history-tab ${groupBy === 'cert' ? 'active' : ''}" onclick="renderHistoryDashboard('cert')">By Certification</div>
+    </div>
+    <button class="clear-history" onclick="clearAllHistory()">Clear History</button>
+  </div>`;
+
+  const groups = {};
+  if (groupBy === 'exam') {
+    history.forEach((a, gi) => {
+      if (!groups[a.examName]) groups[a.examName] = [];
+      groups[a.examName].push({...a, _gi: gi});
+    });
+  } else {
+    history.forEach((a, gi) => {
+      const label = a.source === 'architect' ? 'Architect Foundations' : 'Certified Developer — Foundations';
+      if (!groups[label]) groups[label] = [];
+      groups[label].push({...a, _gi: gi});
+    });
+  }
+
+  Object.entries(groups).sort((a, b) => a[0].localeCompare(b[0])).forEach(([name, attempts]) => {
+    const gScores = attempts.map(a => a.score);
+    const gAvg = Math.round(gScores.reduce((s, v) => s + v, 0) / gScores.length);
+    const gBest = Math.max(...gScores);
+    const gLatest = gScores[gScores.length - 1];
+    const chartId = 'chart-' + name.replace(/[^a-zA-Z0-9]/g, '-');
+
+    html += `<div class="history-card">
+      <h4>${escapeHtml(name)}</h4>
+      <div class="stats">
+        <span class="stat">Attempts: <b>${attempts.length}</b></span>
+        <span class="stat">Best: <b>${gBest}%</b></span>
+        <span class="stat">Average: <b>${gAvg}%</b></span>
+        <span class="stat">Latest: <b>${gLatest}%</b></span>
+      </div>
+      <div class="chart-container" id="${chartId}"></div>
+      <table class="attempt-table">
+        <tr><th>#</th><th>Date</th><th>Score</th><th>Time</th><th>Wrong</th><th></th></tr>
+        ${attempts.map((a, i) => {
+          const d = new Date(a.date);
+          const cls = a.score >= 85 ? 'score-pass' : a.score >= 65 ? 'score-close' : 'score-fail';
+          const m = Math.floor(a.timeTaken / 60);
+          const s = a.timeTaken % 60;
+          const wrongCount = a.wrong ? a.wrong.length : (a.total - a.correct);
+          const viewLink = wrongCount > 0 ? `<a href="#" onclick="drillIntoAttempt(${a._gi});return false" style="color:#58a6ff;text-decoration:none;font-weight:600">View</a>` : '';
+          return `<tr><td>${i + 1}</td><td>${d.toLocaleDateString()} ${d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</td><td class="${cls}">${a.score}%</td><td>${m}m ${s}s</td><td>${wrongCount}</td><td>${viewLink}</td></tr>`;
+        }).join('')}
+      </table>
+    </div>`;
+  });
+
+  container.innerHTML = html;
+
+  Object.entries(groups).forEach(([name, attempts]) => {
+    const chartId = 'chart-' + name.replace(/[^a-zA-Z0-9]/g, '-');
+    renderChart(chartId, attempts);
+  });
+}
+
+function renderChart(containerId, attempts) {
+  const el = document.getElementById(containerId);
+  if (!el || attempts.length === 0) return;
+
+  const W = el.clientWidth || 600;
+  const H = 180;
+  const pad = {top: 20, right: 20, bottom: 30, left: 40};
+  const cw = W - pad.left - pad.right;
+  const ch = H - pad.top - pad.bottom;
+
+  const n = attempts.length;
+  const xStep = n > 1 ? cw / (n - 1) : cw / 2;
+
+  function x(i) { return pad.left + (n > 1 ? i * xStep : cw / 2); }
+  function y(score) { return pad.top + ch - (score / 100) * ch; }
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+
+  for (let pct = 0; pct <= 100; pct += 25) {
+    const yy = y(pct);
+    svg += `<line x1="${pad.left}" y1="${yy}" x2="${W - pad.right}" y2="${yy}" class="chart-grid-line"/>`;
+    svg += `<text x="${pad.left - 6}" y="${yy + 4}" class="chart-label" text-anchor="end">${pct}%</text>`;
+  }
+
+  const passY = y(72);
+  svg += `<line x1="${pad.left}" y1="${passY}" x2="${W - pad.right}" y2="${passY}" class="chart-pass-line"/>`;
+  svg += `<text x="${W - pad.right + 2}" y="${passY - 4}" class="chart-label" fill="#3fb950" font-size="10">72% pass</text>`;
+
+  if (n > 1) {
+    let path = `M ${x(0)} ${y(attempts[0].score)}`;
+    for (let i = 1; i < n; i++) path += ` L ${x(i)} ${y(attempts[i].score)}`;
+    svg += `<path d="${path}" class="chart-line"/>`;
+  }
+
+  attempts.forEach((a, i) => {
+    const d = new Date(a.date);
+    const m = Math.floor(a.timeTaken / 60);
+    const s = a.timeTaken % 60;
+    const color = a.score >= 85 ? '#3fb950' : a.score >= 65 ? '#d29922' : '#f85149';
+    svg += `<circle cx="${x(i)}" cy="${y(a.score)}" r="5" fill="${color}" class="chart-dot"
+      onmouseover="showChartTip(evt,'#${i + 1}: ${a.score}% — ${d.toLocaleDateString()} — ${m}m ${s}s')"
+      onmouseout="hideChartTip()"/>`;
+    if (n <= 10) {
+      svg += `<text x="${x(i)}" y="${pad.top + ch + 18}" class="chart-label" text-anchor="middle">${i + 1}</text>`;
+    }
+  });
+
+  svg += '</svg>';
+  el.innerHTML = svg;
+}
+
+function showChartTip(evt, text) {
+  let tip = document.getElementById('chart-tooltip');
+  if (!tip) {
+    tip = document.createElement('div');
+    tip.id = 'chart-tooltip';
+    tip.className = 'chart-tooltip';
+    document.body.appendChild(tip);
+  }
+  tip.textContent = text;
+  tip.style.display = 'block';
+  tip.style.left = evt.pageX + 12 + 'px';
+  tip.style.top = evt.pageY - 30 + 'px';
+}
+
+function hideChartTip() {
+  const tip = document.getElementById('chart-tooltip');
+  if (tip) tip.style.display = 'none';
+}
+
+window.addEventListener('beforeunload', e => {
+  if (currentExam && !examSubmitted) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+
+renderExamList();
+</script>
+</body>
+</html>
