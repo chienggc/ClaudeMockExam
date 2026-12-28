@@ -44,6 +44,8 @@
   .progress-bar{width:200px;height:6px;background:#30363d;border-radius:3px;overflow:hidden;margin-left:12px;display:inline-block;vertical-align:middle}
   .progress-fill{height:100%;background:#58a6ff;border-radius:3px;transition:width .3s}
   .exam-title{color:#fff;font-size:0.95rem;font-weight:600}
+  .btn-quit{background:none;border:1px solid #f8514944;color:#f85149;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.8rem;white-space:nowrap;transition:all .2s}
+  .btn-quit:hover{background:#f8514922;border-color:#f85149}
 
   .question-block{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:24px;margin-bottom:16px}
   .question-block.answered{border-color:#238636}
@@ -198,11 +200,11 @@
         <span id="answered-count">0</span>/<span id="total-count">15</span> answered
         <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
       </div>
+      <button class="btn-quit" onclick="confirmQuit()">&#10005; Quit</button>
     </div>
     <div class="q-nav" id="q-nav"></div>
   </div>
   <div class="container">
-    <button class="btn btn-back" onclick="confirmQuit()">&#8592; Quit Exam</button>
     <div id="questions-container"></div>
     <div class="submit-area">
       <button class="btn btn-primary" onclick="submitExam()">Submit Exam</button>
@@ -492,7 +494,7 @@ function renderQuestions() {
 }
 
 function escapeHtml(str) {
-  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/`/g,'&#96;');
 }
 
 function selectOption(qIdx, optIdx, isMulti) {
