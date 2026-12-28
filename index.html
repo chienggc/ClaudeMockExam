@@ -134,8 +134,11 @@
   .summary-stat{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:16px 20px;flex:1;min-width:140px;text-align:center}
   .summary-stat .num{font-size:1.6rem;font-weight:700;color:#58a6ff}
   .summary-stat .label{font-size:0.8rem;color:#8b949e;margin-top:2px}
-  .clear-history{background:none;border:1px solid #f8514933;color:#f85149;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:0.8rem;margin-left:auto;transition:all .2s}
+  .clear-history{background:none;border:1px solid #f8514933;color:#f85149;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:0.8rem;transition:all .2s}
   .clear-history:hover{background:#f8514922;border-color:#f85149}
+  .history-actions{display:flex;gap:8px;margin-left:auto}
+  .history-action-btn{background:none;border:1px solid #30363d;color:#8b949e;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:0.8rem;transition:all .2s}
+  .history-action-btn:hover{border-color:#58a6ff;color:#58a6ff}
   .prev-attempts{margin-top:24px;padding-top:20px;border-top:1px solid #21262d}
   .prev-attempts h3{color:#58a6ff;font-size:1rem;margin-bottom:12px}
 
@@ -781,6 +784,38 @@ function clearAllHistory() {
   showHistory();
 }
 
+function exportHistory() {
+  const data = localStorage.getItem('quiz-history') || '[]';
+  const blob = new Blob([data], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'quiz-history-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importHistory(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (!Array.isArray(imported)) throw new Error('Not an array');
+      const existing = getHistory();
+      const merged = existing.concat(imported);
+      localStorage.setItem('quiz-history', JSON.stringify(merged));
+      alert('Imported ' + imported.length + ' attempt(s). Total: ' + merged.length);
+      showHistory();
+    } catch (err) {
+      alert('Invalid file. Please select a valid quiz history JSON file.');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
 function drillIntoAttempt(gi) {
   const history = getHistory();
   const a = history[gi];
@@ -886,7 +921,12 @@ function renderHistoryDashboard(groupBy) {
       <div class="history-tab ${groupBy === 'exam' ? 'active' : ''}" onclick="renderHistoryDashboard('exam')">By Exam</div>
       <div class="history-tab ${groupBy === 'cert' ? 'active' : ''}" onclick="renderHistoryDashboard('cert')">By Certification</div>
     </div>
-    <button class="clear-history" onclick="clearAllHistory()">Clear History</button>
+    <div class="history-actions">
+      <button class="history-action-btn" onclick="exportHistory()">&#128229; Export</button>
+      <button class="history-action-btn" onclick="document.getElementById('import-file').click()">&#128228; Import</button>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importHistory(event)">
+      <button class="clear-history" onclick="clearAllHistory()">Clear History</button>
+    </div>
   </div>`;
 
   const groups = {};
