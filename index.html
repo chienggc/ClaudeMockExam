@@ -223,6 +223,12 @@
 <script src="data-credfarmer.js"></script>
 <script src="data-preporato.js"></script>
 <script src="data-dev-foundations.js"></script>
+<script src="data-pro-mock1.js"></script>
+<script src="data-pro-mock2.js"></script>
+<script src="data-pro-mock3.js"></script>
+<script src="data-pro-practice.js"></script>
+<script src="data-pro-szymon.js"></script>
+<script src="data-pro-practica.js"></script>
 <script>
 const EXAMS = [
   {
@@ -307,6 +313,13 @@ function getAllExams() {
   if (typeof DEV_MOCK_2 !== 'undefined') all.push(DEV_MOCK_2);
   if (typeof DEV_MOCK_3 !== 'undefined') all.push(DEV_MOCK_3);
   if (typeof DEV_PRACTICE !== 'undefined') all.push(DEV_PRACTICE);
+  if (typeof PRO_MOCK_1 !== 'undefined') all.push(PRO_MOCK_1);
+  if (typeof PRO_MOCK_2 !== 'undefined') all.push(PRO_MOCK_2);
+  if (typeof PRO_MOCK_3 !== 'undefined') all.push(PRO_MOCK_3);
+  if (typeof PRO_PRACTICE !== 'undefined') all.push(PRO_PRACTICE);
+  if (typeof EXAM_PRO_SZYMON !== 'undefined') all.push(EXAM_PRO_SZYMON);
+  if (typeof EXAM_PRO_PRACTICA !== 'undefined') all.push(EXAM_PRO_PRACTICA);
+  if (typeof EXAM_PRO_TIMOLABS !== 'undefined') all.push(EXAM_PRO_TIMOLABS);
   return all;
 }
 
@@ -322,7 +335,7 @@ function renderExamList() {
   const list = document.getElementById('exam-list');
   const exams = getAllExams();
 
-  const groups = {developer: [], architect: []};
+  const groups = {'developer-professional': [], developer: [], architect: []};
   exams.forEach((exam, idx) => {
     const src = exam.source || 'other';
     if (groups[src]) groups[src].push({exam, idx});
@@ -330,6 +343,7 @@ function renderExamList() {
   });
 
   const sections = [
+    {key: 'developer-professional', label: 'Certified Developer — Professional'},
     {key: 'developer', label: 'Certified Developer — Foundations'},
     {key: 'architect', label: 'Architect Foundations'},
   ];
