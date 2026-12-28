@@ -872,8 +872,8 @@ function drillIntoAttempt(gi) {
           <span class="domain-tag">${escapeHtml(w.domain || '')}</span>
           <div class="q-number">Question ${w.qNum}</div>
           <div class="q-text">${escapeHtml(w.text)}</div>
-          <div class="your-answer">Your answer: ${escapeHtml(w.userAnswer)}</div>
-          <div class="correct-answer">Correct answer: ${escapeHtml(w.correctAnswer)}</div>
+          <div class="your-answer">Your answer:${w.userAnswer.includes('\n') ? '<br>' : ' '}${escapeHtml(w.userAnswer).replace(/\n/g, '<br>')}</div>
+          <div class="correct-answer">Correct answer:${w.correctAnswer.includes('\n') ? '<br>' : ' '}${escapeHtml(w.correctAnswer).replace(/\n/g, '<br>')}</div>
           <div class="explanation"><strong>Explanation:</strong> ${escapeHtml(w.explanation)}</div>
         </div>
       `;
@@ -895,7 +895,7 @@ function drillIntoAttempt(gi) {
           <span class="domain-tag">${escapeHtml(c.domain || '')}</span>
           <div class="q-number" style="color:#3fb950">Question ${c.qNum}</div>
           <div class="q-text">${escapeHtml(c.text)}</div>
-          <div class="correct-answer">Answer: ${escapeHtml(c.correctAnswer)}</div>
+          <div class="correct-answer">Answer:${c.correctAnswer.includes('\n') ? '<br>' : ' '}${escapeHtml(c.correctAnswer).replace(/\n/g, '<br>')}</div>
           <div class="explanation"><strong>Explanation:</strong> ${escapeHtml(c.explanation)}</div>
         </div>
       `;
