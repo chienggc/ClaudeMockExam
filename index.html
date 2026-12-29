@@ -596,12 +596,17 @@ function selectOption(qIdx, optIdx, isMulti) {
     }
     if (arr.length === 0) delete userAnswers[qIdx];
   } else {
-    userAnswers[qIdx] = optIdx;
     const q = currentQuestions[qIdx];
-    q.options.forEach((_, j) => {
-      document.getElementById(`opt-${qIdx}-${j}`).classList.remove('selected');
-    });
-    document.getElementById(`opt-${qIdx}-${optIdx}`).classList.add('selected');
+    if (userAnswers[qIdx] === optIdx) {
+      delete userAnswers[qIdx];
+      document.getElementById(`opt-${qIdx}-${optIdx}`).classList.remove('selected');
+    } else {
+      userAnswers[qIdx] = optIdx;
+      q.options.forEach((_, j) => {
+        document.getElementById(`opt-${qIdx}-${j}`).classList.remove('selected');
+      });
+      document.getElementById(`opt-${qIdx}-${optIdx}`).classList.add('selected');
+    }
   }
 
   document.getElementById(`qblock-${qIdx}`).classList.toggle('answered', userAnswers[qIdx] !== undefined);
