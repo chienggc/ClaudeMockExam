@@ -8449,7 +8449,7 @@ function renderExamList() {
         const latest = scores[scores.length - 1];
         const best = Math.max(...scores);
         const avg = Math.round(scores.reduce((s, v) => s + v, 0) / scores.length);
-        statsHtml = `<div class="card-stats">Attempts: <strong>${scores.length}</strong><br>Latest: <strong>${latest}%</strong><br>Best: <strong>${best}%</strong><br>Avg: <strong>${avg}%</strong></div>`;
+        statsHtml = `<div class="card-stats">Attempts: <strong>${scores.length}</strong><br>Latest: <strong${latest === 100 ? ' style="color:#3fb950"' : ''}>${latest}%</strong><br>Best: <strong${best === 100 ? ' style="color:#3fb950"' : ''}>${best}%</strong><br>Avg: <strong>${avg}%</strong></div>`;
       }
       const isPaused = !!paused[exam.name];
       html += `<div class="exam-card${isPaused ? ' paused' : ''}" onclick="handleExamClick(${idx})">
@@ -8470,7 +8470,7 @@ function renderExamList() {
         const latest = rScores[rScores.length - 1];
         const best = Math.max(...rScores);
         const avg = Math.round(rScores.reduce((s, v) => s + v, 0) / rScores.length);
-        rStatsHtml = `<div class="card-stats">Attempts: <strong>${rScores.length}</strong><br>Latest: <strong>${latest}%</strong><br>Best: <strong>${best}%</strong><br>Avg: <strong>${avg}%</strong></div>`;
+        rStatsHtml = `<div class="card-stats">Attempts: <strong>${rScores.length}</strong><br>Latest: <strong${latest === 100 ? ' style="color:#3fb950"' : ''}>${latest}%</strong><br>Best: <strong${best === 100 ? ' style="color:#3fb950"' : ''}>${best}%</strong><br>Avg: <strong>${avg}%</strong></div>`;
       }
       html += `<div class="exam-card${rPaused ? ' paused' : ''}" style="border-style:dashed" onclick="handleRandomExamClick('${sec.key}')">
         ${rStatsHtml}
@@ -9244,13 +9244,15 @@ function renderHistoryDashboard(groupBy) {
     });
   } else {
     history.forEach((a, gi) => {
-      const label = a.source === 'architect' ? 'Architect Foundations' : 'Certified Developer — Foundations';
+      const label = a.source === 'architect' ? 'Architect Foundations' : a.source === 'developer-professional' ? 'Certified Developer — Professional' : 'Certified Developer — Foundations';
       if (!groups[label]) groups[label] = [];
       groups[label].push({...a, _gi: gi});
     });
   }
 
+  const isCert = groupBy === 'cert';
   Object.entries(groups).sort((a, b) => a[0].localeCompare(b[0])).forEach(([name, attempts]) => {
+    attempts.sort((a, b) => new Date(b.date) - new Date(a.date));
     const gScores = attempts.map(a => a.score);
     const gAvg = Math.round(gScores.reduce((s, v) => s + v, 0) / gScores.length);
     const gBest = Math.max(...gScores);
@@ -9267,7 +9269,7 @@ function renderHistoryDashboard(groupBy) {
       </div>
       <div class="chart-container" id="${chartId}"></div>
       <table class="attempt-table">
-        <tr><th>#</th><th>Date</th><th>Score</th><th>Time</th><th>Wrong</th><th></th></tr>
+        <tr><th>#</th>${isCert ? '<th>Exam</th>' : ''}<th>Date</th><th>Score</th><th>Time</th><th>Wrong</th><th></th></tr>
         ${attempts.map((a, i) => {
           const d = new Date(a.date);
           const cls = a.score >= 85 ? 'score-pass' : a.score >= 65 ? 'score-close' : 'score-fail';
@@ -9275,7 +9277,7 @@ function renderHistoryDashboard(groupBy) {
           const s = a.timeTaken % 60;
           const wrongCount = a.wrong ? a.wrong.length : (a.total - a.correct);
           const viewLink = wrongCount > 0 ? `<a href="#" onclick="drillIntoAttempt(${a._gi});return false" style="color:#58a6ff;text-decoration:none;font-weight:600">View</a>` : '';
-          return `<tr><td>${i + 1}</td><td>${d.toLocaleDateString()} ${d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</td><td class="${cls}">${a.score}%</td><td>${m}m ${s}s</td><td>${wrongCount}</td><td>${viewLink}</td></tr>`;
+          return `<tr><td>${i + 1}</td>${isCert ? `<td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(a.examName)}</td>` : ''}<td>${d.toLocaleDateString()} ${d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</td><td class="${cls}">${a.score}%</td><td>${m}m ${s}s</td><td>${wrongCount}</td><td>${viewLink}</td></tr>`;
         }).join('')}
       </table>
     </div>`;
