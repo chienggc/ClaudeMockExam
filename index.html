@@ -154,6 +154,16 @@
   .fade-in{animation:fadeIn .3s ease}
   @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 
+  .exam-card.paused{border-color:#d29922;box-shadow:0 0 12px rgba(210,153,34,.25);padding-top:40px}
+  .exam-card.paused::after{content:'PAUSED';position:absolute;top:12px;left:16px;background:#d2992233;color:#d29922;font-size:0.7rem;font-weight:700;padding:2px 8px;border-radius:10px;letter-spacing:0.5px}
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:1000}
+  .modal-box{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:32px;max-width:400px;width:90%;text-align:center}
+  .modal-box h3{color:#fff;margin-bottom:8px;font-size:1.2rem}
+  .modal-box p{color:#8b949e;margin-bottom:24px;font-size:0.9rem}
+  .modal-btns{display:flex;gap:12px;justify-content:center}
+  .modal-btns .btn{min-width:120px}
+  .modal-btns .btn:disabled{opacity:0.4;cursor:not-allowed}
+
   @media (max-width:600px){
     .container{padding:12px}
     h1{font-size:1.4rem}
@@ -326,6 +336,55 @@ function getAllExams() {
   return all;
 }
 
+const EXAM_WEIGHTS = {
+  developer: {
+    questions: 60, timeMinutes: 90,
+    name: 'Random Weighted Exam — Foundations',
+    desc: '60 questions from all Foundations pools, weighted by CCDV-F domains',
+    weights: {
+      'Applications and Integration': 20,
+      'Agents and Workflows': 17,
+      'Prompt and Context Engineering': 15,
+      'Model Selection and Optimization': 12,
+      'Eval, Testing, and Debugging': 10,
+      'Tools and MCP': 10,
+      'Claude Code': 8,
+      'Security and Safety': 8,
+    }
+  },
+  architect: {
+    questions: 60, timeMinutes: 90,
+    name: 'Random Weighted Exam — Architect',
+    desc: '60 questions from all Architect pools, weighted by Architect Foundations domains',
+    weights: {
+      'Agentic Architecture & Orchestration': 27,
+      'Claude Code Configuration & Workflows': 20,
+      'Prompt Engineering & Structured Output': 20,
+      'Tool Design & MCP Integration': 18,
+      'Context Management & Reliability': 15,
+    }
+  },
+  'developer-professional': {
+    questions: 60, timeMinutes: 120,
+    name: 'Random Weighted Exam — Professional',
+    desc: '60 questions from all Professional pools, weighted by CCDV-P domains',
+    weights: {
+      'Production Integration, Reliability, and Knowledge Grounding': 20,
+      'Advanced Agent Architecture and Orchestration': 17,
+      'Observability and Production Monitoring': 12,
+      'Evaluation Engineering and Quality Assurance': 12,
+      'Runtime Guardrails and Production Security': 11,
+      'Advanced Debugging and Incident Response': 10,
+      'Agent Fleet Operations for Software Delivery': 10,
+      'Cost and Latency Optimization at Scale': 8,
+    }
+  }
+};
+
+function normalizeDomain(d) {
+  return d.replace(/^\d+\.\s*/, '').replace(/^Eval Testing and Debugging$/, 'Eval, Testing, and Debugging');
+}
+
 let currentExam = null;
 let currentQuestions = [];
 let timerInterval = null;
@@ -357,6 +416,7 @@ function renderExamList() {
     if (!statsByExam[a.examName]) statsByExam[a.examName] = [];
     statsByExam[a.examName].push(a.score);
   });
+  const paused = getPausedExams();
 
   let html = '';
   sections.forEach(sec => {
@@ -388,7 +448,8 @@ function renderExamList() {
         const avg = Math.round(scores.reduce((s, v) => s + v, 0) / scores.length);
         statsHtml = `<div class="card-stats">Attempts: <strong>${scores.length}</strong><br>Latest: <strong>${latest}%</strong><br>Best: <strong>${best}%</strong><br>Avg: <strong>${avg}%</strong></div>`;
       }
-      html += `<div class="exam-card" onclick="startExam(${idx})">
+      const isPaused = !!paused[exam.name];
+      html += `<div class="exam-card${isPaused ? ' paused' : ''}" onclick="handleExamClick(${idx})">
         ${statsHtml}
         <h3>${exam.name}</h3>
         <p>${exam.desc || ''}</p>
@@ -397,6 +458,26 @@ function renderExamList() {
         ${hasSelectTwo ? '<span class="badge orange">includes select-two</span>' : ''}
       </div>`;
     });
+    if (EXAM_WEIGHTS[sec.key]) {
+      const cfg = EXAM_WEIGHTS[sec.key];
+      const rPaused = !!paused[cfg.name];
+      const rScores = statsByExam[cfg.name];
+      let rStatsHtml = '';
+      if (rScores && rScores.length) {
+        const latest = rScores[rScores.length - 1];
+        const best = Math.max(...rScores);
+        const avg = Math.round(rScores.reduce((s, v) => s + v, 0) / rScores.length);
+        rStatsHtml = `<div class="card-stats">Attempts: <strong>${rScores.length}</strong><br>Latest: <strong>${latest}%</strong><br>Best: <strong>${best}%</strong><br>Avg: <strong>${avg}%</strong></div>`;
+      }
+      html += `<div class="exam-card${rPaused ? ' paused' : ''}" style="border-style:dashed" onclick="handleRandomExamClick('${sec.key}')">
+        ${rStatsHtml}
+        <h3>${cfg.name}</h3>
+        <p>${cfg.desc}</p>
+        <span class="badge">${cfg.questions} questions</span>
+        <span class="badge green">${cfg.timeMinutes} min</span>
+        <span class="badge orange">weighted random</span>
+      </div>`;
+    }
     html += '</div></div>';
   });
 
@@ -558,7 +639,8 @@ function updateTimerDisplay() {
 }
 
 function confirmQuit() {
-  if (confirm('Quit this exam? Your progress will be lost.')) {
+  if (confirm('Quit this exam? Your progress will be saved.')) {
+    saveCurrentProgress();
     clearInterval(timerInterval);
     backToSelect();
   }
@@ -584,6 +666,7 @@ function submitExam() {
 function doSubmit() {
   if (examSubmitted) return;
   examSubmitted = true;
+  clearPausedExam(currentExam.name);
   clearInterval(timerInterval);
   const letters = ['A', 'B', 'C', 'D', 'E'];
   let correct = 0;
@@ -792,6 +875,211 @@ function saveAttempt(examName, source, score, correct, total, timeTaken, wrongDe
   history.push({ examName, source, score, correct, total, timeTaken, date: new Date().toISOString(), wrong: wrongDetails || [], domains: domainScores || {}, correctQs: correctDetails || [] });
   try { localStorage.setItem('quiz-history', JSON.stringify(history)); }
   catch (e) { alert('Could not save attempt — storage is full. Try clearing old history.'); }
+}
+
+function getPausedExams() {
+  try { return JSON.parse(localStorage.getItem('quiz-paused') || '{}'); }
+  catch { return {}; }
+}
+
+function savePausedExam(examName, state) {
+  const paused = getPausedExams();
+  paused[examName] = state;
+  try { localStorage.setItem('quiz-paused', JSON.stringify(paused)); }
+  catch (e) { console.warn('Could not save paused state:', e); }
+}
+
+function clearPausedExam(examName) {
+  const paused = getPausedExams();
+  delete paused[examName];
+  try { localStorage.setItem('quiz-paused', JSON.stringify(paused)); } catch {}
+}
+
+function saveCurrentProgress() {
+  if (!currentExam || examSubmitted) return;
+  savePausedExam(currentExam.name, {
+    examName: currentExam.name,
+    questions: currentQuestions,
+    userAnswers: userAnswers,
+    timeLeft: timeLeft,
+    totalTime: totalTime,
+    savedAt: new Date().toISOString()
+  });
+}
+
+function handleExamClick(idx) {
+  const exams = getAllExams();
+  const exam = exams[idx];
+  const paused = getPausedExams();
+  if (paused[exam.name]) {
+    showResumeModal(idx, exam.name);
+  } else {
+    startExam(idx);
+  }
+}
+
+function handleRandomExamClick(source) {
+  const cfg = EXAM_WEIGHTS[source];
+  if (!cfg) return;
+  const paused = getPausedExams();
+  if (paused[cfg.name]) {
+    showResumeModal(-1, cfg.name, source);
+  } else {
+    startRandomExam(source);
+  }
+}
+
+function startRandomExam(source) {
+  const cfg = EXAM_WEIGHTS[source];
+  if (!cfg) return;
+
+  const allExams = getAllExams();
+  const pool = {};
+  allExams.forEach(exam => {
+    if (exam.source !== source) return;
+    exam.questions.forEach(q => {
+      const domain = normalizeDomain(q.domain || 'Unknown');
+      if (!pool[domain]) pool[domain] = [];
+      pool[domain].push(q);
+    });
+  });
+
+  const totalWeight = Object.values(cfg.weights).reduce((s, w) => s + w, 0);
+  let selected = [];
+  let allocated = 0;
+  const domains = Object.entries(cfg.weights);
+  domains.forEach(([domain, weight], i) => {
+    const target = i === domains.length - 1 ? cfg.questions - allocated : Math.round(cfg.questions * weight / totalWeight);
+    const available = shuffleArray(pool[domain] || []);
+    const pick = available.slice(0, Math.min(target, available.length));
+    selected = selected.concat(pick);
+    allocated += pick.length;
+  });
+
+  selected = shuffleArray(selected);
+
+  const exam = {
+    name: cfg.name,
+    desc: cfg.desc,
+    source: source,
+    timeMinutes: cfg.timeMinutes,
+    questions: selected
+  };
+
+  currentExam = exam;
+  currentQuestions = selected;
+  userAnswers = {};
+  examSubmitted = false;
+  timeLeft = cfg.timeMinutes * 60;
+  totalTime = timeLeft;
+
+  document.getElementById('exam-name').textContent = exam.name;
+  document.getElementById('total-count').textContent = currentQuestions.length;
+  document.getElementById('screen-select').classList.add('hidden');
+  document.getElementById('screen-exam').classList.remove('hidden');
+  document.getElementById('screen-results').classList.add('hidden');
+
+  renderQuestions();
+  startTimer();
+  window.scrollTo(0, 0);
+}
+
+function showResumeModal(idx, examName, randomSource) {
+  const existing = document.getElementById('resume-modal');
+  if (existing) existing.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'resume-modal';
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML = `
+    <div class="modal-box" style="position:relative">
+      <button id="btn-modal-close" style="position:absolute;top:12px;right:12px;background:none;border:none;color:#8b949e;font-size:1.2rem;cursor:pointer;padding:4px 8px;line-height:1;transition:color .2s" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#8b949e'">&#10005;</button>
+      <h3>Exam In Progress</h3>
+      <p>You have a paused attempt for this exam. Would you like to resume or start a new exam?</p>
+      <div class="modal-btns">
+        <button class="btn btn-primary" id="btn-resume" disabled>Resume</button>
+        <button class="btn btn-secondary" id="btn-new" disabled>Start New</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.remove();
+  });
+
+  setTimeout(() => {
+    const r = document.getElementById('btn-resume');
+    const n = document.getElementById('btn-new');
+    if (r) r.disabled = false;
+    if (n) n.disabled = false;
+  }, 1000);
+
+  document.getElementById('btn-modal-close').addEventListener('click', () => {
+    overlay.remove();
+  });
+  document.getElementById('btn-resume').addEventListener('click', () => {
+    overlay.remove();
+    resumeExam(examName);
+  });
+  document.getElementById('btn-new').addEventListener('click', () => {
+    overlay.remove();
+    clearPausedExam(examName);
+    if (randomSource) startRandomExam(randomSource);
+    else startExam(idx);
+  });
+}
+
+function resumeExam(examName) {
+  const paused = getPausedExams();
+  const state = paused[examName];
+  if (!state) return;
+
+  const exams = getAllExams();
+  currentExam = exams.find(e => e.name === examName);
+  if (!currentExam) {
+    const cfg = Object.values(EXAM_WEIGHTS).find(c => c.name === examName);
+    if (!cfg) return;
+    currentExam = { name: cfg.name, desc: cfg.desc, source: '', timeMinutes: cfg.timeMinutes, questions: state.questions };
+  }
+
+  currentQuestions = state.questions;
+  userAnswers = state.userAnswers || {};
+  timeLeft = state.timeLeft;
+  totalTime = state.totalTime;
+  examSubmitted = false;
+
+  clearPausedExam(examName);
+
+  document.getElementById('exam-name').textContent = currentExam.name;
+  document.getElementById('total-count').textContent = currentQuestions.length;
+  document.getElementById('screen-select').classList.add('hidden');
+  document.getElementById('screen-exam').classList.remove('hidden');
+  document.getElementById('screen-results').classList.add('hidden');
+
+  renderQuestions();
+  restoreSelections();
+  startTimer();
+  window.scrollTo(0, 0);
+}
+
+function restoreSelections() {
+  Object.keys(userAnswers).forEach(qIdx => {
+    const idx = parseInt(qIdx);
+    const answer = userAnswers[idx];
+    const block = document.getElementById('qblock-' + idx);
+    if (Array.isArray(answer)) {
+      answer.forEach(optIdx => {
+        const opt = document.getElementById(`opt-${idx}-${optIdx}`);
+        if (opt) opt.classList.add('selected');
+      });
+    } else if (answer !== undefined) {
+      const opt = document.getElementById(`opt-${idx}-${answer}`);
+      if (opt) opt.classList.add('selected');
+    }
+    if (block) block.classList.add('answered');
+  });
+  updateProgress();
 }
 
 function clearAllHistory() {
@@ -1070,6 +1358,7 @@ function hideChartTip() {
 
 window.addEventListener('beforeunload', e => {
   if (currentExam && !examSubmitted) {
+    saveCurrentProgress();
     e.preventDefault();
     e.returnValue = '';
   }
