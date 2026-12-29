@@ -23,9 +23,16 @@
   .exam-card{position:relative}
   .card-stats{position:absolute;top:12px;right:16px;text-align:right;font-size:0.75rem;color:#8b949e;line-height:1.5}
   .card-stats strong{color:#58a6ff}
+  .weight-grid{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin-top:12px;font-size:0.78rem;color:#8b949e;border-top:1px solid #21262d;padding-top:10px}
+  .weight-grid .wg-domain{white-space:nowrap}
+  .weight-grid .wg-pct{color:#58a6ff;font-weight:600;text-align:right}
   .section-label{color:#58a6ff;font-size:0.85rem;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin:32px 0 12px;padding-top:16px;border-top:1px solid #21262d}
   .section-group{margin-bottom:8px}
   .section-toggle{display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:14px 18px;background:#161b22;border:1px solid #30363d;border-radius:10px;transition:all .2s}
+  .weight-wrap{position:relative;display:inline-block;margin-left:8px}
+  .weight-wrap .wi-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#1f6feb33;color:#58a6ff;font-size:1.4rem;cursor:help;line-height:1}
+  .weight-wrap .weight-grid{position:absolute;top:28px;left:50%;transform:translateX(-50%);min-width:420px;white-space:nowrap;background:#161b22;border:1px solid #30363d;border-radius:8px;padding:10px 14px;z-index:100;box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;pointer-events:none}
+  .weight-wrap:hover .weight-grid{opacity:1;visibility:visible;pointer-events:auto}
   .section-toggle:hover{border-color:#58a6ff;background:#1c2129}
   .section-toggle h3{color:#58a6ff;font-size:0.9rem;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin:0}
   .section-toggle .toggle-info{color:#8b949e;font-size:0.8rem}
@@ -229,8 +236,7 @@
   </div>
 </div>
 
-<script>
-const EXAM_PRACTICE = {
+<script>const EXAM_PRACTICE = {
   name: "Practice Questions (50) — Architect Foundations",
   desc: "50 original practice questions across all 6 exam scenarios from the CLAUDE-CERTIFICATIONS repo",
   timeMinutes: 60,
@@ -8245,7 +8251,8 @@ const EXAM_PRO_TIMOLABS = {
   ]
 };
 
-
+</script>
+<script>
 const EXAMS = [
   {
     name: "Mock Exam 1 — Architect Foundations",
@@ -8431,9 +8438,19 @@ function renderExamList() {
     });
     if (!items.length) return;
     const totalQs = items.reduce((s, i) => s + i.exam.questions.length, 0);
+    let secWeights = '';
+    if (EXAM_WEIGHTS[sec.key]) {
+      const cfg = EXAM_WEIGHTS[sec.key];
+      let grid = '<div class="weight-grid">';
+      for (const [domain, pct] of Object.entries(cfg.weights)) {
+        grid += `<span class="wg-domain">${escapeHtml(domain)}</span><span class="wg-pct">${pct}%</span>`;
+      }
+      grid += '</div>';
+      secWeights = `<span class="weight-wrap" onclick="event.stopPropagation()"><span class="wi-btn">⚖</span>${grid}</span>`;
+    }
     html += `<div class="section-group">
       <div class="section-toggle" onclick="toggleSection('${sec.key}')">
-        <h3>${sec.label}</h3>
+        <h3>${sec.label}${secWeights}</h3>
         <div style="display:flex;align-items:center;gap:12px">
           <span class="toggle-info">${items.length} exams · ${totalQs} questions</span>
           <span class="arrow" id="arrow-${sec.key}">▶</span>
